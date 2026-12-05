@@ -63,7 +63,7 @@ const cuInside=(on,st={})=>[[9.5,-14,44,5,'#4f9a45'],[6,19,28,5,'#3a7fc4'],
 const LS=[
 {n:'1. วงจรอนุกรม',t:'L ผ่านสวิตช์ แล้วต่อหลอด A และ B เรียงกันไป N กระแสมีทางเดียว หลอดแบ่งแรงดันกัน',p:[['sw','S','สวิตช์',72,34],['lamp','A','หลอด A',28,64],['lamp','B','หลอด B',72,64]],s:['L-S1 S2-B2 B1-A2 A1-N','L-S1 S2-A1 A2-B1 B2-N'],ok:'หลอดเท่ากันได้หลอดละ 115 V จึงสว่างน้อยกว่าปกติ ถ้าหลอดหนึ่งขาด จะดับทั้งคู่'},
 {n:'2. วงจรขนาน',t:'L ผ่านสวิตช์ แล้วต่อหลอดทุกดวงคร่อมสายจากสวิตช์กับ N',p:[['sw','S','สวิตช์',72,34],['lamp','A','หลอด A',50,56],['lamp','B','หลอด B',50,80]],s:['L-S1 S2-A1 S2-B1 N-A2 N-B2'],ok:'ทุกหลอดได้ 230 V เท่ากัน หลอดหนึ่งขาด อีกหลอดยังติด'},
-{n:'3. วงจรผสม',sch:1,t:'L → สวิตช์ → L1 ขั้ว 1 จากนั้น L1 ขั้ว 2 แยกเข้าขั้ว 1 ของ L2 และ L3 (ขนานกัน) แล้วขั้ว 2 ของ L2 และ L3 ต่อลง N',p:[['sw','S','สวิตช์',32,28],['lamp','A','L1',64,28],['vlamp','B','L2',50,64],['vlamp','C','L3',78,64]],s:['L-S1 S2-A1 A2-B1 B1-C1 N-B2 B2-C2'],ok:'L1 อนุกรมกับกลุ่ม L2 ขนาน L3: L1 ได้ประมาณ 153 V ส่วน L2 และ L3 ได้ประมาณ 77 V (ที่แหล่งจ่าย 230 V คิดว่าหลอดเหมือนกันและเป็นความต้านทานคงที่)'},
+{n:'3. วงจรผสม',sch:1,t:'L → สวิตช์ → L1 ขั้ว 1 จากนั้น L1 ขั้ว 2 แยกเข้าขั้ว 1 ของ L2 และ L3 (ขนานกัน) แล้วขั้ว 2 ของ L2 และ L3 ต่อลง N',p:[['sw','S','สวิตช์',32,28],['lamp','A','L1',64,28],['vlamp','B','L2',50,64],['vlamp','C','L3',78,64]],s:['L-S1 S2-A1 A2-B1 B1-C1 N-B2 B2-C2','L-S1 S2-B1 B1-C1 B2-A1 C2-B2 A2-N'],ok:'L1 อนุกรมกับกลุ่ม L2 ขนาน L3: L1 ได้ประมาณ 153 V ส่วน L2 และ L3 ได้ประมาณ 77 V (ที่แหล่งจ่าย 230 V คิดว่าหลอดเหมือนกันและเป็นความต้านทานคงที่)'},
 {n:'4. หลอดฟลูออเรสเซนต์',t:'บัลลาสต์แกนเหล็ก + สตาร์ตเตอร์: L → สวิตช์ → บัลลาสต์ → ขาหลอดฝั่ง a → สตาร์ตเตอร์ → ขาหลอดฝั่ง b → N (ฝั่งละ 2 ขา ใช้ขาหนึ่งกับไฟ อีกขากับสตาร์ตเตอร์)',p:[['sw','S','สวิตช์',22,35],['ballast','R','บัลลาสต์',70,35],['tube','T','หลอดฟลูออเรสเซนต์',50,58],['starter','X','สตาร์ตเตอร์',50,86]],s:['L-S1 S2-R1 R2-Ta1 Ta2-X1 X2-Tb2 Tb1-N'],ok:'สตาร์ตเตอร์ช่วยอุ่นไส้หลอด แล้วตัดวงจร บัลลาสต์สร้างแรงดันสูงชั่วขณะเพื่อจุดหลอด จากนั้นคอยจำกัดกระแส'},
 {n:'5. หลอด LED แบบยาว',t:'หลอด LED T8 4 ขา ชนิดไฟเข้าสองฝั่ง: L ผ่านสวิตช์เข้าหัวหลอดด้านหนึ่ง และ N เข้าอีกด้าน ไม่ใช้บัลลาสต์และสตาร์ตเตอร์',p:[['sw','S','สวิตช์',28,42],['ledtube','D','หลอด LED ยาว',50,72]],s:['L-S1 S2-Da1 Db1-N'],ok:'หลอดจริงมีทั้งชนิดไฟเข้าสองฝั่งและฝั่งเดียว ต้องอ่านฉลากก่อนต่อ ต่อผิดชนิดอาจลัดวงจร'},
 {n:'6. สวิตช์ทางเดียว',t:'สวิตช์ต้องตัดสาย L ก่อนเข้าหลอด',p:[['sw','S','สวิตช์ทางเดียว',28,50],['lamp','A','หลอดไฟ',68,70]],s:['L-S1 S2-A1 A2-N'],ok:'ปิดสวิตช์แล้วหลอดไม่มีไฟ L ค้างอยู่'},
@@ -107,10 +107,21 @@ function solve(l,wires,st){
   return{volts,sig:sig.join('|'),f,V,els};
 }
 const toggles=l=>l.p.filter(p=>['sw','two','photo','cu'].includes(p[0]));
+// terminals that are interchangeable on the real device: any such wiring is just as correct
+function swaps(l){const o=[],pair=(x,y)=>({[x]:y,[y]:x});
+  for(const[k,i]of l.p){
+    if(['sw','lamp','vlamp','ballast','starter'].includes(k))o.push(pair(i+'1',i+'2'));
+    if(k==='tube'||k==='ledtube')o.push(pair(i+'a1',i+'a2'),pair(i+'b1',i+'b2'),{...pair(i+'a1',i+'b1'),...pair(i+'a2',i+'b2')});
+  }return o}
+// every way of relabelling those terminals, applied to the learner's wires
+function variants(l,wires){let all=[wires];for(const m of swaps(l))all=all.concat(all.map(v=>v.map(w=>w.map(t=>m[t]||t))));return all}
 function correct(l,wires){
-  if(l.need&&!l.need.every(([a,b])=>wires.some(w=>w.some((x,i)=>x===a&&w[1-i].startsWith(b)))))return false;
-  const t=toggles(l);
-  return l.s.some(s=>{for(let m=0;m<1<<t.length;m++){const st={};t.forEach((p,i)=>st[p[1]]=!!(m>>i&1));const a=solve(l,wires,st);if(a.short||a.sig!==solve(l,pairs(s),st).sig)return false}return true});
+  const t=toggles(l),states=[...Array(1<<t.length)].map((_,m)=>Object.fromEntries(t.map((p,i)=>[p[1],!!(m>>i&1)])));
+  const keys=l.s.map(k=>states.map(st=>solve(l,pairs(k),st).sig));
+  return variants(l,wires).some(w=>{
+    if(l.need&&!l.need.every(([a,b])=>w.some(x=>x.some((y,i)=>y===a&&x[1-i].startsWith(b)))))return false;
+    const got=[];for(const st of states){const a=solve(l,w,st);if(a.short)return false;got.push(a.sig)}
+    return keys.some(k=>k.every((v,m)=>v===got[m]))});
 }
 let cur=0,wires=[],sel=null,power=false,st={},tool='wire',probes=[],style='clip',short='---',hotPen=false;
 const TOOLS={wire:['เดินสาย','แตะขั้ว 2 จุดเพื่อเดินสาย แล้วกดจ่ายไฟ'],pen:['ไขควงวัดไฟ','แตะขั้ว 1 จุด ไฟในไขควงติดแปลว่าจุดนั้นมีแรงดันเทียบกับดิน'],volt:['มัลติมิเตอร์ (V)','แตะ 2 ขั้วเพื่อวัดแรงดันไฟสลับระหว่างกัน'],ohm:['มัลติมิเตอร์ (ต่อเนื่อง)','ตัดไฟก่อน แล้วแตะ 2 ขั้วเพื่อเช็กว่าต่อถึงกันหรือไม่']};
@@ -310,7 +321,7 @@ function controls(){
   button('actions',power?'ตัดไฟ':'จ่ายไฟทดสอบ',()=>{power=!power;sel=null;if(!power)say('ตัดไฟแล้ว');controls();result(power)});
   button('actions','ลบสายล่าสุด',()=>{if(power)return say('ตัดไฟก่อนแก้สาย',true);wires.pop();sel=null;say('');draw()});
   button('actions','ล้างสาย',()=>load(cur));
-  button('actions','ดูเฉลย',()=>{load(cur);wires=pairs(LS[cur].s[0]);controls();say('นี่คือวิธีต่อหนึ่งแบบ กดจ่ายไฟเพื่อดูผล');draw()});
+  button('actions','ดูเฉลย',()=>{load(cur);wires=pairs(LS[cur].s[0]);controls();say('นี่คือวิธีต่อหนึ่งแบบ แบบอื่นที่ถูกตามหลักก็นับว่าถูก กดจ่ายไฟเพื่อดูผล');draw()});
   if(surface(LS[cur])){
     for(const[k,v]of[['clip','เดินสายตีกิ๊บ'],['pipe','เดินสายร้อยท่อ']]){button('controls',v,()=>{style=k;controls();draw()});$('controls').lastChild.setAttribute('aria-pressed',style===k)}
     const p=document.createElement('p');p.style.cssText='width:100%;margin:0;font-size:.9rem';
