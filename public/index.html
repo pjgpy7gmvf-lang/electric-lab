@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ห้องฝึกต่อวงจรไฟฟ้า</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* layout: header, 3D bench, step panel (stacked on phones, side by side on wide) */
+:root{--bg:#eef1ee;--card:#fff;--ink:#17231f;--mute:#5a6963;--line:#cfd8d3;--accent:#0b6e57;--warn:#a8480c;--font:'IBM Plex Sans Thai',system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101714;--card:#18221e;--ink:#e7efeb;--mute:#9db0a8;--line:#2d3c36;--accent:#4cc4a2;--warn:#f0a066;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101714;--card:#18221e;--ink:#e7efeb;--mute:#9db0a8;--line:#2d3c36;--accent:#4cc4a2;--warn:#f0a066;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{margin:auto;padding:16px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){main{grid-template-columns:minmax(0,3fr) minmax(0,1fr)}header,footer{grid-column:1/-1}main #stage{aspect-ratio:4/3}.term{width:40px;height:40px;font-size:13px}.name{font-size:14px}.panel button{padding:8px 10px;font-size:14px}}
+h1{margin:0;font-size:1.4rem}select,button{font:600 15px var(--font);padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+select{width:100%}button{cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#stage{position:relative;width:100%;aspect-ratio:1;align-self:start;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#dfe5e0;color:#17231f}
+#stage canvas,#stage svg{position:absolute;inset:0;width:100%;height:100%}
+.term{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;padding:0;border-radius:50%;background:#e0b65c;color:#17231f;border:2px solid #6d541f;font-size:11px;line-height:1}
+.term[aria-pressed="true"]{background:#fff;border-color:#0b6e57;box-shadow:0 0 0 4px #0b6e57}
+.name{position:absolute;transform:translate(-50%,-50%);font-size:12px;line-height:1.3;font-weight:700;white-space:nowrap;pointer-events:none;background:#ffffffd0;border-radius:4px;padding:1px 5px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;align-self:start}
+.panel p{margin:0 0 10px}.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#msg{min-height:3.2em;color:var(--accent)}#msg.bad{color:var(--warn)}
+footer{font-size:.9rem;border-left:4px solid var(--warn);padding:4px 12px}
+#meter{display:none;font:700 1.05rem ui-monospace,monospace,var(--font);background:#17231f;color:#b9f5c9;border-radius:8px;padding:10px 12px;margin-bottom:10px}
+#meter.on{display:block}#meter.live{background:#7a1f12;color:#ffe08a}
+button[aria-pressed="true"]:not(.term){border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.night{position:absolute;inset:0;background:#07102b;pointer-events:none}
+#controls label{display:block;width:100%;font-weight:600}#controls input[type=range]{width:100%;height:32px;accent-color:var(--accent)}
+.dense .term{width:26px;height:26px;font-size:10px}.dense .name{font-size:10px;padding:0 3px}
+@media(min-width:860px){main #stage.dense .term{width:34px;height:34px;font-size:12px}main #stage.dense .name{font-size:12px}}
+.hit{position:absolute;transform:translate(-50%,-50%);padding:0;background:transparent;border:2px dashed #0b6e57;border-radius:6px;cursor:pointer}
+.halo{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;mix-blend-mode:multiply;background:radial-gradient(ellipse,#ffd400 0,#ffe45cb0 35%,#ffe45c00 70%);animation:glow 1.4s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.65}to{opacity:1}}
+#stage.shock{animation:shake .5s linear 2}@keyframes shake{20%,60%{translate:-7px 3px}40%,80%{translate:7px -3px}}
+.zap{position:absolute;inset:0;z-index:5;pointer-events:none;display:grid;place-items:center;background:#1b2a6bb0;color:#fff;font:700 1.5rem var(--font);text-align:center;animation:zap 1.5s ease-out forwards}
+.zap b{display:block;font-size:6rem;line-height:1;color:#ffe53b;text-shadow:0 0 24px #6fd3ff}
+@keyframes zap{70%{opacity:1}to{opacity:0}}
+</style>
+<main>
+<header><h1>ห้องฝึกต่อวงจรไฟฟ้า</h1><select id="pick" aria-label="เลือกบทเรียน"></select></header>
+<div id="stage"></div>
+<section class="panel"><p id="text"></p><div class="row" id="tools"></div><p id="how"></p><div id="meter" aria-live="polite"></div><div class="row" id="actions"></div><div class="row" id="controls"></div><p id="msg" aria-live="polite"></p></section>
+<footer>แบบจำลองเพื่อการเรียนรู้เท่านั้น งานจริงต้องตัดไฟ วัดให้แน่ใจ และให้ช่างไฟฟ้าทำหรือตรวจ บ้านเก่าอาจใช้สีสายต่างจากนี้</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// parts: [kind,id,name,x,y]
+const OFF={lamp:[['1',-7,0],['2',7,0]],ledtube:[['a1',-33,-5],['a2',-33,7],['b1',33,-5],['b2',33,7]],sw:[['1',-7,0],['2',7,0]],two:[['COM',-9,0],['1',8,-6],['2',8,6]],
+sock:[['N',-8,0],['L',8,0],['⏚',0,8]],ballast:[['1',-10,0],['2',10,0]],tube:[['a1',-33,-5],['a2',-33,7],['b1',33,-5],['b2',33,7]],starter:[['1',-7,0],['2',7,0]],photo:[['L',-11,3],['N',0,9],['โหลด',11,3]],
+meter:[['L1',-7,-4],['N1',7,-4],['L2',-7,6],['N2',7,6]],cu:[['MLi',-27,-14,'L'],['MNi',-18,-14,'N'],['MLo',-27,12,'L'],['MNo',-18,12,'N'],...[1,2,3,4,5].map(n=>['g'+n,-17+n*8.8,-14,'⏚']),...[1,2,3,4].map(n=>['B'+n,-15+n*10,-3,''+n]),...[1,2,3,4].map(n=>['I'+n,-15+n*10,9,'L']),...[1,2,3].map(n=>['n'+n,-14+n*10,19,'N'])]};
+// inside of the consumer unit: [dx,dy,width,height,color]
+const cuInside=(on,st={})=>[[9.5,-14,44,5,'#4f9a45'],[6,19,28,5,'#3a7fc4'],
+  ...[1,2,3,4].flatMap(n=>[[-15+n*10,3,8,17,'#f4f4ef'],[-15+n*10,st['q'+n]?5.5:1.5,3,4,st['q'+n]?'#2c3531':'#d63b2f']]),
+  [-22.5,-1,17,20,'#e9ebe6'],[-22.5,on?-3:2,11,5,on?'#d63b2f':'#2c3531']];
+const LS=[
+{n:'1. วงจรอนุกรม',t:'L ผ่านสวิตช์ แล้วต่อหลอด A และ B เรียงกันไป N กระแสมีทางเดียว หลอดแบ่งแรงดันกัน',p:[['sw','S','สวิตช์',72,34],['lamp','A','หลอด A',28,64],['lamp','B','หลอด B',72,64]],s:['L-S1 S2-A1 A2-B1 B2-N','L-S1 S2-B1 B2-A1 A2-N'],ok:'หลอดเท่ากันได้หลอดละ 115 V จึงสว่างน้อยกว่าปกติ ถ้าหลอดหนึ่งขาด จะดับทั้งคู่'},
+{n:'2. วงจรขนาน',t:'L ผ่านสวิตช์ แล้วต่อหลอดทุกดวงคร่อมสายจากสวิตช์กับ N',p:[['sw','S','สวิตช์',72,34],['lamp','A','หลอด A',50,56],['lamp','B','หลอด B',50,80]],s:['L-S1 S2-A1 S2-B1 N-A2 N-B2'],ok:'ทุกหลอดได้ 230 V เท่ากัน หลอดหนึ่งขาด อีกหลอดยังติด'},
+{n:'3. วงจรผสม',t:'L ผ่านสวิตช์ ต่อหลอด B ขนานกับ C แล้วนำทั้งกลุ่มไปอนุกรมกับหลอด A',p:[['sw','S','สวิตช์',72,34],['lamp','A','หลอด A',24,57],['lamp','B','หลอด B',70,57],['lamp','C','หลอด C',70,80]],s:['L-S1 S2-A1 A2-B1 A2-C1 B2-N C2-N','L-S1 S2-B1 S2-C1 B2-A1 C2-A1 A2-N'],ok:'หลอด A ได้ประมาณ 153 V ส่วน B และ C ได้ประมาณ 77 V (คิดว่าหลอดเป็นความต้านทานคงที่)'},
+{n:'4. หลอดฟลูออเรสเซนต์',t:'บัลลาสต์แกนเหล็ก + สตาร์ตเตอร์: L → สวิตช์ → บัลลาสต์ → ขาหลอดฝั่ง a → สตาร์ตเตอร์ → ขาหลอดฝั่ง b → N (ฝั่งละ 2 ขา ใช้ขาหนึ่งกับไฟ อีกขากับสตาร์ตเตอร์)',p:[['sw','S','สวิตช์',22,35],['ballast','R','บัลลาสต์',70,35],['tube','T','หลอดฟลูออเรสเซนต์',50,58],['starter','X','สตาร์ตเตอร์',50,86]],s:['L-S1 S2-R1 R2-Ta1 Ta2-X1 X2-Tb2 Tb1-N'],ok:'สตาร์ตเตอร์ช่วยอุ่นไส้หลอด แล้วตัดวงจร บัลลาสต์สร้างแรงดันสูงชั่วขณะเพื่อจุดหลอด จากนั้นคอยจำกัดกระแส'},
+{n:'5. หลอด LED แบบยาว',t:'หลอด LED T8 4 ขา ชนิดไฟเข้าสองฝั่ง: L ผ่านสวิตช์เข้าหัวหลอดด้านหนึ่ง และ N เข้าอีกด้าน ไม่ใช้บัลลาสต์และสตาร์ตเตอร์',p:[['sw','S','สวิตช์',28,42],['ledtube','D','หลอด LED ยาว',50,72]],s:['L-S1 S2-Da1 Db1-N'],ok:'หลอดจริงมีทั้งชนิดไฟเข้าสองฝั่งและฝั่งเดียว ต้องอ่านฉลากก่อนต่อ ต่อผิดชนิดอาจลัดวงจร'},
+{n:'6. สวิตช์ทางเดียว',t:'สวิตช์ต้องตัดสาย L ก่อนเข้าหลอด',p:[['sw','S','สวิตช์ทางเดียว',28,50],['lamp','A','หลอดไฟ',68,70]],s:['L-S1 S2-A1 A2-N'],ok:'ปิดสวิตช์แล้วหลอดไม่มีไฟ L ค้างอยู่'},
+{n:'7. สวิตช์ 2 ทาง',t:'คุมหลอดเดียวจาก 2 ที่ เช่น หัวบันไดและท้ายบันได: L เข้า COM ตัวแรก ต่อสายคู่ระหว่างสวิตช์ แล้วออกจาก COM ตัวที่สองไปหลอด',p:[['two','P','สวิตช์ชั้นล่าง',22,48],['two','Q','สวิตช์ชั้นบน',76,48],['lamp','A','หลอดไฟ',50,80]],s:['L-PCOM P1-Q1 P2-Q2 QCOM-A1 A2-N','L-PCOM P1-Q2 P2-Q1 QCOM-A1 A2-N'],ok:'กดสวิตช์ตัวไหนก็ได้ สถานะหลอดจะสลับ'},
+{n:'8. เต้ารับ + สวิตช์ไฟ',t:'ต่อไฟเข้าเต้ารับก่อน แล้วพ่วง L จากเต้ารับเข้าสวิตช์ไปหลอด และพ่วง N จากเต้ารับไปหลอด เต้ารับมีไฟตลอด ส่วนสวิตช์คุมเฉพาะหลอด',p:[['sock','K','เต้ารับ',24,52],['sw','S','สวิตช์',70,48],['lamp','A','หลอดไฟ',70,76]],s:['L-KL N-KN E-K⏚ KL-S1 S2-A2 KN-A1'],ok:'ปิดสวิตช์ หลอดดับ แต่เต้ารับยังมีไฟ'},
+{n:'9. สวิตช์เปิดปิดด้วยแสง',t:'โฟโต้สวิตช์ 3 สาย: L และ N เลี้ยงตัวเซนเซอร์ ขั้วโหลดจ่ายไฟให้หลอด (สีสายต่างกันตามยี่ห้อ ให้ดูคู่มือของรุ่นจริง)',p:[['photo','F','โฟโต้สวิตช์',34,48],['lamp','A','หลอดหน้าบ้าน',68,76]],s:['L-FL N-FN Fโหลด-A1 A2-N'],ok:'เลื่อนแถบแสง: มืดกว่า 30% หลอดติด สว่างเกิน 40% หลอดดับ (ค่าสมมติ)'},
+{n:'10. เดินสายบนผนัง: มิเตอร์ถึงหลอดไฟ',t:'1) L: การไฟฟ้า → มิเตอร์ → เมนด้านบน  2) N: การไฟฟ้า → มิเตอร์ → บาร์กราวด์ → เมนด้านบน  3) แท่งดิน → บาร์กราวด์  4) N เมนด้านล่าง → บาร์นิวตรอน  5) L เมนด้านล่าง → จัมเปอร์เข้าขั้ว L ของลูกย่อย  6) ช่อง 1 → เต้ารับ แล้วพ่วง L จากเต้ารับเข้าสวิตช์ (บ็อกเดียวกัน) → หลอด  7) N ของเต้ารับเข้าบาร์นิวตรอน แล้วพ่วง N จากเต้ารับไปหลอด (L กับ N ไปด้วยกันในแนวเดียว)  8) ดินของเต้ารับเข้าบาร์กราวด์',rod:[8,74],need:[['N','MN1'],['MN2','Cg'],['KL','S1'],['KN','A2']],p:[['meter','M','มิเตอร์การไฟฟ้า',78,17],['cu','C','ตู้คอนซูเมอร์ 4 ช่อง',36,44],['sock','K','เต้ารับ',32,85],['sw','S','สวิตช์',32,85,22],['lamp','A','หลอดไฟ',86,48]],s:['L-ML1 N-MN1 ML2-CMLi MN2-Cg1 E-Cg2 Cg3-CMNi CMNo-Cn1 CMLo-CI1 CI1-CI2 CI2-CI3 CI3-CI4 CB1-KL Cn2-KN Cg4-K⏚ KL-S1 S2-A1 KN-A2'],ok:'สังเกตว่า N จากมิเตอร์เข้าบาร์กราวด์ก่อนเข้าเมน แบบจำลองนี้ยังไม่มีเครื่องตัดไฟรั่ว (RCD) งานจริงต้องให้ช่างทำและตรวจ'}];
+const wide=matchMedia('(min-width:860px)');let A=wide.matches?4/3:1; // board width : height
+const SRC=[['L',12,13],['N',28,13],['E',44,13]];
+const pairs=s=>s.split(' ').map(w=>w.split('-'));
+function terms(l){const o=SRC.map(([id,x,y])=>({id,x:x*A,y,label:id==='E'?'⏚':id}));for(const[k,id,,x,y,ox=0]of l.p)for(const[t,dx,dy,lb]of OFF[k])o.push({id:id+t,x:x*A+ox+dx,y:y+dy,label:lb||t});
+  if(l.rod)Object.assign(o[2],{x:l.rod[0]*A,y:l.rod[1]});return o}
+function solve(l,wires,st){
+  const up={},f=a=>{while(up[a]&&up[a]!==a)a=up[a];return a},j=(a,b)=>{a=f(a);b=f(b);if(a!==b)up[a]=b},els=[];
+  wires.forEach(w=>j(...w));
+  for(const[k,i]of l.p){
+    if(k==='sw'&&st[i])j(i+'1',i+'2');
+    if(k==='meter'){j(i+'L1',i+'L2');j(i+'N1',i+'N2')}
+    if(k==='cu'){for(let n=2;n<=5;n++)j(i+'g1',i+'g'+n);j(i+'n1',i+'n2');j(i+'n1',i+'n3');for(let n=1;n<=4;n++)if(!st['q'+n])j(i+'I'+n,i+'B'+n);if(st[i]){j(i+'MLi',i+'MLo');j(i+'MNi',i+'MNo')}}
+    if(k==='two')j(i+'COM',i+(st[i]?'2':'1'));
+    if(k==='photo'){if(st[i])j(i+'L',i+'โหลด');els.push([i+'L',i+'N',1000,i])}
+    if(k==='lamp')els.push([i+'1',i+'2',10,i]);
+    if(k==='ledtube'){j(i+'a1',i+'a2');j(i+'b1',i+'b2');els.push([i+'a1',i+'b1',10,i])}
+    if(k==='sock')els.push([i+'L',i+'N',1000,i]);
+    if(k==='ballast')els.push([i+'1',i+'2',4,i]);
+    if(k==='starter')els.push([i+'1',i+'2',7,i]);
+    if(k==='tube'){els.push([i+'a1',i+'a2',2,i+'a']);els.push([i+'b1',i+'b2',3,i+'b'])}
+  }
+  if(f('L')===f('N')||f('L')===f('E')||(!l.rod&&f('N')===f('E')))return{short:true};
+  const fix={[f('L')]:230,[f('N')]:0,[f('E')]:0};
+  const nodes=[...new Set([...terms(l).map(t=>f(t.id)),...els.flatMap(e=>[f(e[0]),f(e[1])])])].filter(n=>!(n in fix)),n=nodes.length;
+  const M=nodes.map((_,r)=>{const row=Array(n+1).fill(0);row[r]=1e-9;return row});
+  for(const[a,b,R]of els)for(const[p,q]of[[f(a),f(b)],[f(b),f(a)]]){const r=nodes.indexOf(p);if(r<0||p===q)continue;M[r][r]+=1/R;const c=nodes.indexOf(q);if(c<0)M[r][n]+=fix[q]/R;else M[r][c]-=1/R}
+  for(let c=0;c<n;c++)for(let r=0;r<n;r++)if(r!==c){const k=M[r][c]/M[c][c];for(let x=c;x<=n;x++)M[r][x]-=k*M[c][x]}
+  const V=a=>{const p=f(a);if(p in fix)return fix[p];const i=nodes.indexOf(p);return M[i][n]/M[i][i]};
+  const volts={},sig=[];
+  for(const[a,b,,i]of els){volts[i]=Math.abs(V(a)-V(b));let v=[a,b].map(t=>Math.round(V(t))+(f(t)===f('E')?'E':''));const k=l.p.find(p=>p[1]===i);if(!k||!['sock','photo'].includes(k[0]))v.sort();sig.push(i+v)}
+  for(const[k,i]of l.p)if(k==='sock')sig.push(i+(f(i+'⏚')===f('E')));
+  return{volts,sig:sig.join('|'),f,V,els};
+}
+const toggles=l=>l.p.filter(p=>['sw','two','photo','cu'].includes(p[0]));
+function correct(l,wires){
+  if(l.need&&!l.need.every(([a,b])=>wires.some(w=>w.some((x,i)=>x===a&&w[1-i].startsWith(b)))))return false;
+  const t=toggles(l);
+  return l.s.some(s=>{for(let m=0;m<1<<t.length;m++){const st={};t.forEach((p,i)=>st[p[1]]=!!(m>>i&1));const a=solve(l,wires,st);if(a.short||a.sig!==solve(l,pairs(s),st).sig)return false}return true});
+}
+let cur=0,wires=[],sel=null,power=false,st={},tool='wire',probes=[],style='clip',short='---',hotPen=false;
+const TOOLS={wire:['เดินสาย','แตะขั้ว 2 จุดเพื่อเดินสาย แล้วกดจ่ายไฟ'],pen:['ไขควงวัดไฟ','แตะขั้ว 1 จุด ไฟในไขควงติดแปลว่าจุดนั้นมีแรงดันเทียบกับดิน'],volt:['มัลติมิเตอร์ (V)','แตะ 2 ขั้วเพื่อวัดแรงดันไฟสลับระหว่างกัน'],ohm:['มัลติมิเตอร์ (ต่อเนื่อง)','ตัดไฟก่อน แล้วแตะ 2 ขั้วเพื่อเช็กว่าต่อถึงกันหรือไม่']};
+function reading(){
+  const m=$('meter');m.className=tool==='wire'?'':'on';short='---';hotPen=false;if(tool==='wire')return;
+  const l=LS[cur],s=solve(l,wires,st),label=id=>terms(l).find(t=>t.id===id).id.replace('⏚',' ดิน');
+  if(tool==='pen'){
+    if(!probes.length){m.textContent='ยังไม่ได้แตะขั้ว';return}
+    const hot=hotPen=power&&!s.short&&s.V(probes[0])>60;m.classList.toggle('live',hot);
+    m.textContent=label(probes[0])+': '+(hot?'💡 ไฟติด มีไฟ ห้ามแตะ':'ไฟไม่ติด (ยังยืนยันไม่ได้ว่าปลอดภัย ให้วัดซ้ำด้วยมิเตอร์)');return}
+  if(tool==='ohm'&&power){short='ตัดไฟ';m.textContent='ตัดไฟก่อนวัดความต่อเนื่อง';m.classList.add('live');return}
+  if(probes.length<2){m.textContent=probes.length?label(probes[0])+' → แตะขั้วที่สอง':'---';return}
+  const[a,b]=probes,head=label(a)+' ↔ '+label(b)+': ';
+  if(tool==='volt'){short=Math.round(power&&!s.short?Math.abs(s.V(a)-s.V(b)):0)+' V~';m.textContent=head+short;return}
+  const seen=new Set([s.f(a)]);for(let i=0;i<s.els.length;i++)for(const[p,q]of s.els){const x=s.f(p),y=s.f(q);if(seen.has(x))seen.add(y);if(seen.has(y))seen.add(x)}
+  short=s.f(a)===s.f(b)?'≈0 Ω':seen.has(s.f(b))?'โหลด':'OL';
+  m.textContent=head+(s.f(a)===s.f(b)?'ต่อถึงกัน (บี๊บ) ≈0 Ω':seen.has(s.f(b))?'ต่อผ่านโหลด มีความต้านทาน':'OL ไม่ต่อถึงกัน');
+}
+function shock(text){
+  stage.classList.remove('shock');void stage.offsetWidth;stage.classList.add('shock');
+  const z=document.createElement('div');z.className='zap';z.innerHTML='<div><b>⚡</b></div>';z.firstChild.append(text);stage.append(z);
+  setTimeout(()=>z.remove(),1500);try{navigator.vibrate&&navigator.vibrate([120,60,200])}catch(e){}
+  stage.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+const $=id=>document.getElementById(id),stage=$('stage');
+function say(t,bad){$('msg').textContent=t;$('msg').className=bad?'bad':''}
+function el(tag,cls,text,x,y){const e=document.createElement(tag);e.className=cls;e.textContent=text;e.style.left=x+'%';e.style.top=y+'%';stage.append(e);return e}
+function button(box,label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;$(box).append(b)}
+
+// view: 3D with three.js, flat SVG if that is unavailable
+let R=null,scene,cam,group,svg;
+try{R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0xdfe5e0);
+  scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(30,A,1,1000);cam.position.set(0,-45,181);cam.lookAt(0,0,0);cam.updateMatrixWorld();
+  scene.add(new THREE.HemisphereLight(0xffffff,0x667066,.9));const d=new THREE.DirectionalLight(0xffffff,.5);d.position.set(-30,40,80);scene.add(d)}catch(e){R=null}
+const W3=(x,y,z)=>new THREE.Vector3(x-50*A,50-y,z);
+function pos(x,y,z){if(!R)return[x/A,y];const v=W3(x,y,z).project(cam);return[(v.x+1)*50,(1-v.y)*50]}
+const SIZE={lamp:[18,12],ledtube:[70,19],sw:[20,13],two:[24,19],sock:[24,22],ballast:[28,11],tube:[70,19],starter:[20,11],photo:[30,20],meter:[24,20],cu:[66,45]};
+function wireColor(a,s,b){
+  if(LS[cur].rod){const N=i=>/^(N|MN\d|CMN[io]|Cn\d|KN)$/.test(i),G=i=>/^(E|Cg\d|K⏚)$/.test(i);return N(a)||N(b)?'#2f8fe0':G(a)||G(b)?'#3c9b35':'#8b4a20'}const f=s.f;if(!f)return'#b3261e';const g=solve(LS[cur],wires,{}).f;return g&&g(a)===g('E')?'#3c9b35':g&&g(a)===g('N')?'#2f8fe0':'#8b4a20'}
+function glow(l,s){const o={};for(const[k,i]of l.p){if(!power||s.short)continue;if(k==='lamp'||k==='ledtube')o[i]=Math.min(1,s.volts[i]/230);if(k==='tube'&&correct(l,wires)&&st.S)o[i]=1;if(k==='sock'&&s.volts[i]>200)o[i]=.5}return o}
+// 3D test screwdriver and multimeter
+function tools3d(at){
+  if(tool==='wire')return;
+  const lam=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o));
+  const add=(g,m,p)=>{const x=new THREE.Mesh(g,m);if(p)x.position.copy(p);group.add(x);return x};
+  const dir=new THREE.Vector3(.45,-.55,.7).normalize(),up=new THREE.Vector3(0,1,0);
+  const rod=(tip,from,len,r1,r2,mat)=>{const m=add(new THREE.CylinderGeometry(r2,r1,len,16),mat,tip.clone().addScaledVector(dir,from+len/2));m.quaternion.setFromUnitVectors(up,dir)};
+  if(tool==='pen'){
+    if(!probes.length)return;const p=at(probes[0]),tip=W3(p.x,p.y,5);
+    rod(tip,0,7,.35,.7,lam('#c3c9cc'));
+    rod(tip,7,12,1.9,1.9,lam('#ff8a1f',{transparent:true,opacity:.55}));
+    rod(tip,19,2,2.1,1.4,lam('#c3c9cc'));
+    add(new THREE.SphereGeometry(1.3,16,12),lam(hotPen?'#ff2a00':'#5a4a42',{emissive:hotPen?0xff3300:0}),tip.clone().addScaledVector(dir,13));
+    return;
+  }
+  const right=surface(LS[cur]),mx=right?100*A-12:12,my=83,side=right?-1:1;
+  add(new THREE.BoxGeometry(20,27,5),lam('#f2b50f'),W3(mx,my,5));
+  const cv=document.createElement('canvas');cv.width=256;cv.height=128;const c=cv.getContext('2d');
+  c.fillStyle='#b9d8b0';c.fillRect(0,0,256,128);c.fillStyle='#102016';c.font='bold 58px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(short,128,66,240);
+  add(new THREE.PlaneGeometry(17,8.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}),W3(mx,my-7,7.7));
+  const dial=add(new THREE.CylinderGeometry(4,4,2,24),lam('#222b28'),W3(mx,my+2,8));dial.rotation.x=Math.PI/2;
+  add(new THREE.BoxGeometry(.8,3.4,.6),lam('#ffffff'),W3(mx+(tool==='ohm'?1.4:-1.4),my+.6,9.2)).rotation.z=tool==='ohm'?-.8:.8;
+  [['#d32f2f',5],['#15191a',-5]].forEach(([col,dx],i)=>{
+    const jack=W3(mx+dx,my+10,8);add(new THREE.SphereGeometry(1.2,12,8),lam(col),jack);
+    const p=probes[i]&&at(probes[i]),tip=p?W3(p.x,p.y,5):W3(mx+side*(18+i*7),my+8-i*3,5);
+    rod(tip,0,4,.2,.45,lam('#c3c9cc'));rod(tip,4,10,1.2,1.2,lam(col));
+    const end=tip.clone().addScaledVector(dir,14),mid=jack.clone().lerp(end,.5);mid.y-=8;mid.z+=8;
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([jack,mid,end]),40,.45,8),lam(col));
+  });
+}
+const surface=l=>l.p.some(p=>p[0]==='cu');
+// right-angle run along the wall, each wire on its own level
+function route(p,q,n){const d=Math.abs(p.y-q.y),mid=(p.y+q.y)/2;
+  // a short drop (meter to unit) stays in the gap between them instead of dipping onto the breakers
+  const ym=d>5&&d<8?mid+(n%2?1:-1):d<=5?Math.min(97,Math.max(p.y,q.y)+7+n%4*2):mid+(n%5-2)*2.2;return[[p.x,p.y],[p.x,ym],[q.x,ym],[q.x,q.y]]}
+// clips and conduit belong on the wall only: split each run at the edges of the devices
+let boxes=[];
+const inBox=(x,y)=>boxes.some(([l,t,r,b])=>x>l&&x<r&&y>t&&y<b);
+function pieces(pts){const out=[];for(let i=1;i<pts.length;i++){const[x1,y1]=pts[i-1],[x2,y2]=pts[i],dx=x2-x1,dy=y2-y1,ts=[0,1];
+  for(const[l,t,r,b]of boxes)for(const u of[(l-x1)/dx,(r-x1)/dx,(t-y1)/dy,(b-y1)/dy])if(u>0&&u<1)ts.push(u);
+  ts.sort((a,b)=>a-b);const at=u=>[x1+dx*u,y1+dy*u];
+  for(let k=1;k<ts.length;k++)if(ts[k]-ts[k-1]>1e-6){const m=at((ts[k]+ts[k-1])/2);out.push([at(ts[k-1]),at(ts[k]),inBox(...m)])}}return out}
+function along(pts,step,f){for(let i=1;i<pts.length;i++){const[x1,y1]=pts[i-1],[x2,y2]=pts[i],len=Math.hypot(x2-x1,y2-y1);for(let d=step/2;d<len;d+=step){const x=x1+(x2-x1)*d/len,y=y1+(y2-y1)*d/len;if(!inBox(x,y))f(x,y,x1===x2)}}}
+function run3d(pts,color,n,core){
+  const up=new THREE.Vector3(0,1,0),z=2.6+n*.04;
+  const seg=(a,b,rad,mat,dz)=>{const u=W3(a[0],a[1],z+dz),v=W3(b[0],b[1],z+dz),len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!len)return;const m=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,len,10),mat);m.position.copy(u.clone().lerp(v,.5));m.quaternion.setFromUnitVectors(up,v.clone().addScaledVector(u,-1).normalize());group.add(m)};
+  const lam=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o));
+  if(core){for(let i=1;i<core.length;i++)seg(core[i-1],core[i],.4,lam(color),.6)}
+  for(const[a,b,dev]of pieces(pts)){
+    if(core){if(!dev)style==='pipe'?seg(a,b,1.7,lam('#e8eaec',{transparent:true,opacity:.45,depthWrite:false}),0):seg(a,b,1.5,lam('#ffffff'),-1);continue}
+    if(dev)seg(a,b,.45,lam(color),0);
+    else if(style==='pipe'){seg(a,b,1.3,lam('#e8eaec',{transparent:true,opacity:.5,depthWrite:false}),0);seg(a,b,.45,lam(color),0)}
+    else{seg(a,b,.9,lam('#ffffff'),-.5);seg(a,b,.4,lam(color),.5)}
+  }
+  if(style==='pipe')for(const[x,y]of pts.slice(1,-1).filter(v=>!inBox(...v))){const m=new THREE.Mesh(new THREE.BoxGeometry(3.2,3.2,3),lam('#cfd3d6',{transparent:true,opacity:.8}));m.position.copy(W3(x,y,z));group.add(m)}
+  along(pts,style==='pipe'?14:7,(x,y,vert)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(vert?3.4:1,vert?1:3.4,2.6),lam(style==='pipe'?'#6f7a80':'#9aa3a8'));m.position.copy(W3(x,y,z));group.add(m)});
+}
+function runSvg(pts,color,core){
+  const line=(v,c,w)=>`<path d="M${v.map(p=>p.join(' ')).join('L')}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+  let h='';for(const[a,b,dev]of pieces(pts))if(!dev){const e=core?1.4:0;h+=style==='pipe'?line([a,b],'#8d989e',3+e)+line([a,b],'#eef0f2',2.4+e):line([a,b],'#8d989e',2.5+e)+line([a,b],'#fff',2.1+e)}
+  if(!core)h+=line(pts,color,.9);
+  along(pts,style==='pipe'?14:7,(x,y,v)=>h+=`<rect x="${x-(v?1.8:.45)}" y="${y-(v?.45:1.8)}" width="${v?3.6:.9}" height="${v?.9:3.6}" fill="#6f7a80"/>`);
+  return h;
+}
+// links inside the unit are bare runs; the main-to-branch jumper is a copper comb under the breakers
+const boxLink=(a,b)=>[a,b].sort().join()==='KL,S1',drop=(a,b)=>[a,b].some(i=>i==='L'||i==='N'),internal=(a,b)=>LS[cur].rod&&drop(a,b)||boxLink(a,b)||a[0]==='C'&&b[0]==='C',isJumper=(a,b)=>[a,b].every(i=>/^C(MLo|I\d)$/.test(i));
+const JUMPER=pairs('CMLo-CI1 CI1-CI2 CI2-CI3 CI3-CI4');
+const has=([a,b])=>wires.some(w=>w.includes(a)&&w.includes(b));
+function inside(p,q,a,b){if(drop(a,b)&&[a,b].some(i=>/^M[LN]1$/.test(i))){const y=[a,b].includes('L')?5.5:8;return[[p.x,p.y],[p.x,y],[q.x,y],[q.x,q.y]]}if(boxLink(a,b))return[[p.x,p.y],[q.x,q.y]];if(!isJumper(a,b))return route(p,q,0);const y=Math.max(p.y,q.y)+(Math.abs(p.y-q.y)<1?4:1);return[[p.x,p.y],[p.x,y],[q.x,y],[q.x,q.y]]}
+// the switched L and the lamp's N share one run from the box to the lamp
+const feed=(a,b)=>{for(const[c,k]of[[a,b],[b,a]]){if(/^CB\d$/.test(c)&&k==='KL')return[c,k,-.9];if(/^Cn\d$/.test(c)&&k==='KN')return[c,k,.01];if(/^Cg\d$/.test(c)&&k==='K⏚')return[c,k,.9]}};
+const twin=(a,b)=>{const k=[a,b].sort().join();return feed(a,b)?2:k==='A1,S2'?-1:k==='A2,KN'?1:0};
+function twinRun(a,b){
+  const l=LS[cur],T=terms(l),at=id=>T.find(t=>t.id===id),side=twin(a,b);
+  if(side===2){const[c,k,o]=feed(a,b),p=at(c),q=at(k),x=32*A+2,top=66.5,turn=k==='KN'?78.5:k==='KL'?80:81.5;
+    return{center:[[x,top],[x,72.5]],core:[[p.x,p.y],[p.x,top-1.5+o],[x+o,top-1.5+o],[x+o,turn],[q.x,turn],[q.x,q.y]]}}
+  // leave the box through its right side, run level to the lamp, then straight up into it
+  const from=at(side<0?'S2':'KN'),to=at(side<0?'A1':'A2'),y=from.y,exit=32*A+33,lx=(at('A1').x+at('A2').x)/2,ly=at('A1').y,o=side*.55,end=ly+(side<0?3:4.5);
+  const mid=[[exit,y],[lx,y],[lx,ly+6]];
+  const head=side<0?[[from.x,y],[from.x+2,y+o]]:[[from.x,y],[from.x,y-5.5],[at('S2').x+3,y-5.5],[at('S2').x+3,y+o]];
+  return{center:mid,core:[...head,[lx+o,y+o],[lx+o,end],[to.x,end],[to.x,to.y]]};
+}
+const poleParts=()=>{const px=5*A,low=A>1?46:22,end=28*A+4;
+  return[[px,(5+low)/2,2.8,low-5,'#a9a8a0'],[(px+end)/2,9,end-px+2,1.2,'#5d646a'],[(px+end)/2,16.5,end-px+2,1.2,'#5d646a'],
+    ...[12*A,28*A].flatMap(x=>[[x,12.7,2.4,7,'#e8e4da'],[x,11,4,1,'#8a5a3c'],[x,14.5,4,1,'#8a5a3c']])]};
+function draw(){
+  const l=LS[cur],s=solve(l,wires,st),lit=glow(l,s),T=terms(l),at=id=>T.find(t=>t.id===id);
+  const col=(i)=>{const b=lit[i]||0;return b>0?`rgb(255,${Math.round(190+50*b)},${Math.round(200-190*b)})`:'#f8f8f3'};
+  stage.textContent='';
+  const parts=[['src','',surface(l)?'เสาไฟฟ้า (สายเมน)':'แหล่งจ่ายไฟ 230 V',surface(l)?20:28,13],...l.p].map(([k,i,n,x,y,ox=0])=>[k,i,n,x*A+ox,y]),size=k=>k==='src'?[l.rod?30*A:46*A,12]:SIZE[k];
+  boxes=parts.map(([k,,,x,y])=>{const[w,t]=size(k);return[x-w/2,y-t/2,x+w/2,y+t/2]});
+  const shared=l.rod&&[32*A-13,72.5,32*A+33,97.5]; // socket and switch share one box
+  if(shared)boxes.push(shared);
+  if(R){
+    if(group){group.traverse(o=>{if(o.geometry){o.geometry.dispose();if(o.material.map)o.material.map.dispose();o.material.dispose()}});scene.remove(group)}group=new THREE.Group();scene.add(group);
+    const mesh=(g,c,x,y,z,glowing)=>{const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:c}));if(glowing){m.material.emissive.set(c);m.material.emissive.multiplyScalar(.45)}m.position.copy(W3(x,y,z));group.add(m)};
+    mesh(new THREE.BoxGeometry(100*A-2,98,2),'#c9d2cb',50*A,50,-3);
+    if(shared)mesh(new THREE.BoxGeometry(46,25,2),'#aeb7b2',32*A+10,85,-1.2);
+    for(const[k,i,,x,y]of parts){const[w,h]=size(k);if(k==='src'&&l.rod){poleParts().forEach(([cx,cy,cw,ch,c],n)=>n?mesh(new THREE.BoxGeometry(cw,ch,1.4),c,cx,cy,n<3?-.5:.5):mesh(new THREE.CylinderGeometry(1.1,1.7,ch,16),c,cx,cy,-.5));continue}
+      mesh(new THREE.BoxGeometry(w,h,4),k==='src'?'#8d9a94':'#f8f8f3',x,y,0);
+      if(k==='lamp')mesh(new THREE.SphereGeometry(4,24,16),col(i),x,y-3,5,lit[i]>0);
+      if(k==='tube'||k==='ledtube'){const g=new THREE.CylinderGeometry(3.5,3.5,60,24);g.rotateZ(Math.PI/2);mesh(g,col(i),x,y,5,lit[i]>0)}
+      if(k==='sock')mesh(new THREE.SphereGeometry(1.8,12,8),lit[i]?'#ffb000':'#59635e',x,y-6,3,lit[i]>0);
+      if(k==='sw'||k==='two')mesh(new THREE.BoxGeometry(4,6,4),st[i]?'#d63b2f':'#2c3531',x,y+(st[i]?-3:1),3);
+      if(k==='meter')mesh(new THREE.BoxGeometry(8,4,2),'#7fa7a0',x,y+1,3);
+      if(k==='cu')cuInside(st[i],st).forEach(([dx,dy,cw,ch,c],n)=>mesh(new THREE.BoxGeometry(cw,ch,1.2),c,x+dx,y+dy,2.2+(n>2?(n%2?1.2:0):0)));
+      if(k==='photo')mesh(new THREE.SphereGeometry(4,20,12),st[i]?'#35406b':'#f2c230',x,y-4,3)}
+    wires.forEach(([a,b],n)=>{const p=at(a),q=at(b);if(internal(a,b)){const v=inside(p,q,a,b).map(([x,y])=>W3(x,y,3.4)),jm=isJumper(a,b),m=new THREE.MeshLambertMaterial({color:jm?'#c87533':wireColor(a,s,b)});
+      for(let k=1;k<v.length;k++){const len=Math.hypot(v[k].x-v[k-1].x,v[k].y-v[k-1].y);if(!len)continue;const c=new THREE.Mesh(new THREE.CylinderGeometry(jm?.9:.55,jm?.9:.55,len,10),m);c.position.copy(v[k-1].clone().lerp(v[k],.5));c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v[k].clone().addScaledVector(v[k-1],-1).normalize());group.add(c)}return}
+      if(surface(l)){if(twin(a,b)){const t=twinRun(a,b);return run3d(t.center,wireColor(a,s,b),0,t.core)}return run3d(route(p,q,n),wireColor(a,s,b),n)}const z=9+n%4*1.5;const c=new THREE.CatmullRomCurve3([W3(p.x,p.y,3),W3((p.x*3+q.x)/4,(p.y*3+q.y)/4+3,z),W3((p.x+q.x*3)/4,(p.y+q.y*3)/4+3,z),W3(q.x,q.y,3)]);mesh(new THREE.TubeGeometry(c,40,.7,8),wireColor(a,s),50*A,50,0)});
+    tools3d(at);
+    if(l.rod){const[rx,ry]=[l.rod[0]*A,l.rod[1]];mesh(new THREE.BoxGeometry(18,97-ry-9,3),'#8a6a48',rx,(ry+9+97)/2,-.5);mesh(new THREE.CylinderGeometry(1.4,1.4,95-ry,16),'#c87533',rx,(ry+95)/2,2)}
+    const w=stage.clientWidth||360;R.setSize(w,w/A,false);stage.append(R.domElement);R.render(scene,cam);
+  }else{
+    let h=shared?`<rect x="${32*A-13}" y="72.5" width="46" height="25" rx="3" fill="#c3cbc6" stroke="#6f7a75" stroke-width=".6"/>`:'';for(const[k,i,,x,y]of parts){const[w,t]=size(k);if(k==='src'&&l.rod){for(const[cx,cy,cw,ch,c]of poleParts())h+=`<rect x="${cx-cw/2}" y="${cy-ch/2}" width="${cw}" height="${ch}" fill="${c}"/>`;continue}h+=`<rect x="${x-w/2}" y="${y-t/2}" width="${w}" height="${t}" rx="2" fill="${k==='cu'?'#c3c9c6':col(i)}" stroke="#8d9a94"/>`;if(k==='cu')for(const[dx,dy,cw,ch,c]of cuInside(st[i],st))h+=`<rect x="${x+dx-cw/2}" y="${y+dy-ch/2}" width="${cw}" height="${ch}" rx="1" fill="${c}" stroke="#7b8581" stroke-width=".3"/>`}
+    if(l.rod){const[rx,ry]=[l.rod[0]*A,l.rod[1]];h+=`<rect x="${rx-9}" y="${ry+9}" width="18" height="${97-ry-9}" fill="#8a6a48"/><rect x="${rx-1.4}" y="${ry}" width="2.8" height="${95-ry}" fill="#c87533"/>`}
+    h+='<!--sheath-->';
+    wires.forEach(([a,b],n)=>{const p=at(a),q=at(b);if(internal(a,b))return h+=`<path d="M${inside(p,q,a,b).map(v=>v.join(' ')).join('L')}" fill="none" stroke="${isJumper(a,b)?'#c87533':wireColor(a,s,b)}" stroke-width="${isJumper(a,b)?1.8:1}"/>`;
+      if(surface(l)){if(twin(a,b)){const t=twinRun(a,b),c=wireColor(a,s,b);h=h.replace('<!--sheath-->','<!--sheath-->'+runSvg(t.center,c,true));return h+=`<path d="M${t.core.map(v=>v.join(' ')).join('L')}" fill="none" stroke="${c}" stroke-width=".8"/>`}return h+=runSvg(route(p,q,n),wireColor(a,s,b))}h+=`<path d="M${p.x} ${p.y}Q${(p.x+q.x)/2} ${(p.y+q.y)/2+8} ${q.x} ${q.y}" fill="none" stroke="${wireColor(a,s)}" stroke-width="1.2"/>`});
+    stage.innerHTML=`<svg viewBox="0 0 ${100*A} 100">${h}</svg>`;
+  }
+  const dark=l.p.some(p=>p[0]==='photo')?(1-lux()/100)*.6:0;
+  if(dark){const n=el('div','night','',0,0);n.style.opacity=dark}
+  for(const[k,i,name,x,y]of parts){const v=power&&!s.short&&(k==='lamp'||k==='ledtube')?' '+Math.round(s.volts[i])+' V':'';el('span','name',name+v,...pos(x,y-size(k)[1]/2-2.5,3))}
+  for(const[k,,,x,y]of l.p)if(k==='ledtube'){el('span','name','L ← หัว',...pos(x*A-18,y+1,6));el('span','name','ท้าย → N',...pos(x*A+18,y+1,6))}
+  if(power&&!s.short&&correct(l,wires))for(const[k,i,,x,y]of l.p)if(lit[i]){const[w,h]=SIZE[k],e=el('div','halo','',...pos(x*A,y,5));e.style.width=w*1.7/A+'%';e.style.height=h*2.4+'%';if(dark>.3)e.style.mixBlendMode='screen'}
+  stage.classList.toggle('dense',!!l.rod);
+  if(l.rod){const[,,,cx,cy]=l.p.find(p=>p[0]==='cu'),X=cx*A;for(const[t,dx,dy]of[['เมน',-22.5,4],['บาร์กราวด์',10,-8.5],['ลูกย่อย 4 ช่อง',10,3],['บาร์นิวตรอน',21,19]])el('span','name',t,...pos(X+dx,cy+dy,4));
+    el('span','name','แท่งทองแดงลงดิน',...pos(Math.max(14,l.rod[0]*A),98,4))}
+  // once powered, switches and breakers are operated on the device itself
+  if(power){
+    const hit=(label,key,x,y,w,h)=>{const b=el('button','hit','',...pos(x,y,3));b.style.width=w/A+'%';b.style.height=h+'%';b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',!!st[key]);b.onclick=()=>{st[key]=!st[key];controls();result()}};
+    for(const[k,i,name,x,y,ox=0]of l.p){
+      if(k==='sw'||k==='two')hit(name,i,x*A+ox,y,...SIZE[k]);
+      if(k==='cu'){hit('เมนเบรกเกอร์',i,x*A-22.5,y-1,17,18);for(let n=1;n<=4;n++)hit('เบรกเกอร์ลูกย่อย '+n,'q'+n,x*A-15+n*10,y+3,8.6,17)}
+    }
+  }
+  if(l.rod)el('span','name','บ็อกเดียวกัน',...pos(32*A+10,96,4));
+  for(const t of T){const b=el('button','term',t.label,...pos(t.x,t.y,3));b.setAttribute('aria-label','ขั้ว '+t.id);b.setAttribute('aria-pressed',tool==='wire'?sel===t.id:probes.includes(t.id));b.onclick=()=>tap(t.id)}
+}
+function tap(id){
+  if(tool!=='wire'){if(tool==='pen'||probes.length>1)probes=[];if(!probes.includes(id))probes.push(id);reading();return draw()}
+  if(power)return say('ตัดไฟก่อนแก้สาย',true);
+  if(!sel){sel=id;say('เลือกขั้วปลายทาง')}else{if(sel!==id&&!wires.some(w=>w.includes(sel)&&w.includes(id)))wires.push([sel,id]);sel=null;say('')}
+  draw();
+}
+const lux=()=>st.lux===undefined?80:st.lux;
+function controls(){
+  $('actions').textContent='';$('controls').textContent='';$('tools').textContent='';
+  for(const k in TOOLS){button('tools',TOOLS[k][0],()=>{tool=k;sel=null;probes=[];controls();draw()});$('tools').lastChild.setAttribute('aria-pressed',tool===k)}
+  $('how').textContent=TOOLS[tool][1];reading();
+  button('actions',power?'ตัดไฟ':'จ่ายไฟทดสอบ',()=>{power=!power;sel=null;if(!power)say('ตัดไฟแล้ว');controls();result(power)});
+  button('actions','ลบสายล่าสุด',()=>{if(power)return say('ตัดไฟก่อนแก้สาย',true);wires.pop();sel=null;say('');draw()});
+  button('actions','ล้างสาย',()=>load(cur));
+  button('actions','ดูเฉลย',()=>{load(cur);wires=pairs(LS[cur].s[0]);controls();say('นี่คือวิธีต่อหนึ่งแบบ กดจ่ายไฟเพื่อดูผล');draw()});
+  if(surface(LS[cur])){
+    for(const[k,v]of[['clip','เดินสายตีกิ๊บ'],['pipe','เดินสายร้อยท่อ']]){button('controls',v,()=>{style=k;controls();draw()});$('controls').lastChild.setAttribute('aria-pressed',style===k)}
+    const p=document.createElement('p');p.style.cssText='width:100%;margin:0;font-size:.9rem';
+    p.textContent=style==='clip'?'ตีกิ๊บ: ใช้สายแบนมีเปลือก (VAF) ยึดแนบผนังด้วยกิ๊บ ติดตั้งง่าย ราคาประหยัด เดินให้ตรงแนวระดับและแนวดิ่ง':'ร้อยท่อ: ร้อยสายแกนเดี่ยว (IEC 01 หรือ THW) ในท่อ ยึดท่อด้วยแคลมป์ ป้องกันสายจากแรงกระแทกได้ดีกว่า และเปลี่ยนสายภายหลังได้ง่ายกว่า';
+    $('controls').append(p);
+    const on=JUMPER.every(has);
+    button('controls',on?'ถอดจัมเปอร์':'ใส่จัมเปอร์ L (เมน → ลูกย่อย)',()=>{if(power)return say('ตัดไฟก่อนแก้สาย',true);const off=JUMPER.every(has);wires=wires.filter(w=>!isJumper(...w));if(!off)wires.push(...JUMPER.map(w=>[...w]));sel=null;controls();say(off?'ถอดจัมเปอร์แล้ว':'ใส่จัมเปอร์แล้ว');draw()});
+  }
+  for(const[k,i,name]of toggles(LS[cur])){
+    if(k==='photo'){
+      const lab=document.createElement('label'),inp=document.createElement('input'),txt=document.createElement('span');
+      const show=()=>txt.textContent='แสงรอบข้าง '+lux()+'% — '+(st[i]?'มืด เซนเซอร์ต่อวงจร':'สว่าง เซนเซอร์ตัดวงจร');
+      inp.type='range';inp.id='lux';inp.min=0;inp.max=100;inp.value=lux();show();
+      // on below 30%, off above 40%: the gap stops flickering at dusk
+      inp.oninput=()=>{st.lux=+inp.value;if(st.lux<30)st[i]=true;else if(st.lux>40)st[i]=false;show();result()};
+      lab.append(txt,inp);$('controls').append(lab);continue}
+    const label=k==='cu'?'เบรกเกอร์ในตู้: '+(st[i]?'เปิด':'ปิด'):k==='two'?name+': ตำแหน่ง '+(st[i]?2:1):name+': '+(st[i]?'เปิด':'ปิด');
+    button('controls',label,()=>{st[i]=!st[i];controls();result()});
+  }
+}
+function result(fx){
+  const l=LS[cur];
+  if(power){
+    if(solve(l,wires,st).short){power=false;controls();say('ลัดวงจร! เบรกเกอร์ตัดทันที มีทางต่อถึงกันโดยตรงระหว่าง L, N หรือดิน',true);draw();return shock('ลัดวงจร!')}
+    else if(correct(l,wires))say('ต่อถูกต้อง '+(l.p.some(p=>['sw','two','cu'].includes(p[0]))?'แตะกรอบเส้นประเพื่อเปิดปิดได้ ':'')+l.ok);
+    else say('ยังไม่ถูก ตรวจว่าสายครบ ตรงขั้ว และสวิตช์อยู่ฝั่ง L แล้วตัดไฟเพื่อแก้',true);
+  }
+  reading();draw();
+  if(power&&fx&&!correct(l,wires))shock('ต่อผิด!');
+}
+function load(n){probes=[];cur=n;wires=[];sel=null;power=false;st={};$('text').textContent=LS[n].t;say('');controls();draw()}
+LS.forEach((l,i)=>$('pick').add(new Option(l.n,i)));
+$('pick').onchange=e=>load(+e.target.value);
+load(0);
+wide.addEventListener('change',()=>{A=wide.matches?4/3:1;if(R){cam.aspect=A;cam.updateProjectionMatrix()}draw()});
+let lastW=0;new ResizeObserver(()=>{if(stage.clientWidth!==lastW){lastW=stage.clientWidth;draw()}}).observe(stage);
+</script>
+</body>
+</html>
