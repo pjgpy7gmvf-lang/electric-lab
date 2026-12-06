@@ -53,7 +53,7 @@ button[aria-pressed="true"]:not(.term){border-color:var(--accent);box-shadow:ins
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 // parts: [kind,id,name,x,y]
-const OFF={lamp:[['1',-7,0],['2',7,0]],vlamp:[['1',0,-9],['2',0,9]],ledtube:[['a1',-33,-5],['a2',-33,7],['b1',33,-5],['b2',33,7]],sw:[['1',-7,0],['2',7,0]],two:[['COM',-9,0],['1',8,-6],['2',8,6]],
+const OFF={cap:[['1',-7,0],['2',7,0]],pump:[['M',-21,-4,'หลัก'],['C',-7,-4,'C'],['A',7,-4,'ช่วย'],['⏚',21,-4,'⏚']],lamp:[['1',-7,0],['2',7,0]],vlamp:[['1',0,-9],['2',0,9]],ledtube:[['a1',-33,-5],['a2',-33,7],['b1',33,-5],['b2',33,7]],sw:[['1',-7,0],['2',7,0]],two:[['COM',-9,0],['1',8,-6],['2',8,6]],
 sock:[['N',-8,0],['L',8,0],['⏚',0,8]],ballast:[['1',-10,0],['2',10,0]],tube:[['a1',-33,-5],['a2',-33,7],['b1',33,-5],['b2',33,7]],starter:[['1',-7,0],['2',7,0]],photo:[['L',-11,3],['N',0,9],['โหลด',11,3]],
 meter:[['L1',-7,-4],['N1',7,-4],['L2',-7,6],['N2',7,6]],cu:[['MLi',-27,-14,'L'],['MNi',-18,-14,'N'],['MLo',-27,12,'L'],['MNo',-18,12,'N'],...[1,2,3,4,5].map(n=>['g'+n,-17+n*8.8,-14,'⏚']),...[1,2,3,4].map(n=>['B'+n,-15+n*10,-3,''+n]),...[1,2,3,4].map(n=>['I'+n,-15+n*10,9,'L']),...[1,2,3].map(n=>['n'+n,-14+n*10,19,'N'])]};
 // inside of the consumer unit: [dx,dy,width,height,color]
@@ -70,7 +70,8 @@ const LS=[
 {n:'7. สวิตช์ 2 ทาง',t:'คุมหลอดเดียวจาก 2 ที่ เช่น หัวบันไดและท้ายบันได: L เข้า COM ตัวแรก ต่อสายคู่ระหว่างสวิตช์ แล้วออกจาก COM ตัวที่สองไปหลอด',p:[['two','P','สวิตช์ชั้นล่าง',22,48],['two','Q','สวิตช์ชั้นบน',76,48],['lamp','A','หลอดไฟ',50,80]],s:['L-PCOM P1-Q1 P2-Q2 QCOM-A2 N-A1','L-PCOM P1-Q2 P2-Q1 QCOM-A2 N-A1'],ok:'กดสวิตช์ตัวไหนก็ได้ สถานะหลอดจะสลับ'},
 {n:'8. เต้ารับ + สวิตช์ไฟ',t:'ต่อไฟเข้าเต้ารับก่อน แล้วพ่วง L จากเต้ารับเข้าสวิตช์ไปหลอด และพ่วง N จากเต้ารับไปหลอด เต้ารับมีไฟตลอด ส่วนสวิตช์คุมเฉพาะหลอด',p:[['sock','K','เต้ารับ',24,52],['sw','S','สวิตช์',70,48],['lamp','A','หลอดไฟ',70,76]],s:['L-KL N-KN E-K⏚ KL-S1 S2-A2 KN-A1'],ok:'ปิดสวิตช์ หลอดดับ แต่เต้ารับยังมีไฟ'},
 {n:'9. สวิตช์เปิดปิดด้วยแสง',t:'โฟโต้สวิตช์ 3 สาย: L และ N เลี้ยงตัวเซนเซอร์ ขั้วโหลดจ่ายไฟให้หลอด (สีสายต่างกันตามยี่ห้อ ให้ดูคู่มือของรุ่นจริง)',p:[['photo','F','โฟโต้สวิตช์',34,48],['lamp','A','หลอดหน้าบ้าน',68,76]],s:['L-FL N-FN Fโหลด-A1 A2-N'],ok:'เลื่อนแถบแสง: มืดกว่า 30% หลอดติด สว่างเกิน 40% หลอดดับ (ค่าสมมติ)'},
-{n:'10. เดินสายบนผนัง: มิเตอร์ถึงหลอดไฟ',t:'1) L: การไฟฟ้า → มิเตอร์ → เมนด้านบน  2) N: การไฟฟ้า → มิเตอร์ → บาร์กราวด์ → เมนด้านบน  3) แท่งดิน → บาร์กราวด์  4) N เมนด้านล่าง → บาร์นิวตรอน  5) L เมนด้านล่าง → จัมเปอร์เข้าขั้ว L ของลูกย่อย  6) ช่อง 1 → เต้ารับ แล้วพ่วง L จากเต้ารับเข้าสวิตช์ (บ็อกเดียวกัน) → หลอด  7) N ของเต้ารับเข้าบาร์นิวตรอน แล้วพ่วง N จากเต้ารับไปหลอด (L กับ N ไปด้วยกันในแนวเดียว)  8) ดินของเต้ารับเข้าบาร์กราวด์',rod:[8,74],need:[['N','MN1'],['MN2','Cg'],['KL','S1'],['KN','A2']],p:[['meter','M','มิเตอร์การไฟฟ้า',78,17],['cu','C','ตู้คอนซูเมอร์ 4 ช่อง',36,44],['sock','K','เต้ารับ',32,85],['sw','S','สวิตช์',32,85,22],['lamp','A','หลอดไฟ',86,48]],s:['L-ML1 N-MN1 ML2-CMLi MN2-Cg1 E-Cg2 Cg3-CMNi CMNo-Cn1 CMLo-CI1 CI1-CI2 CI2-CI3 CI3-CI4 CB1-KL Cn2-KN Cg4-K⏚ KL-S1 S2-A1 KN-A2'],ok:'สังเกตว่า N จากมิเตอร์เข้าบาร์กราวด์ก่อนเข้าเมน แบบจำลองนี้ยังไม่มีเครื่องตัดไฟรั่ว (RCD) งานจริงต้องให้ช่างทำและตรวจ'}];
+{n:'10. เดินสายบนผนัง: มิเตอร์ถึงหลอดไฟ',t:'1) L: การไฟฟ้า → มิเตอร์ → เมนด้านบน  2) N: การไฟฟ้า → มิเตอร์ → บาร์กราวด์ → เมนด้านบน  3) แท่งดิน → บาร์กราวด์  4) N เมนด้านล่าง → บาร์นิวตรอน  5) L เมนด้านล่าง → จัมเปอร์เข้าขั้ว L ของลูกย่อย  6) ช่อง 1 → เต้ารับ แล้วพ่วง L จากเต้ารับเข้าสวิตช์ (บ็อกเดียวกัน) → หลอด  7) N ของเต้ารับเข้าบาร์นิวตรอน แล้วพ่วง N จากเต้ารับไปหลอด (L กับ N ไปด้วยกันในแนวเดียว)  8) ดินของเต้ารับเข้าบาร์กราวด์',rod:[8,74],need:[['N','MN1'],['MN2','Cg'],['KL','S1'],['KN','A2']],p:[['meter','M','มิเตอร์การไฟฟ้า',78,17],['cu','C','ตู้คอนซูเมอร์ 4 ช่อง',36,44],['sock','K','เต้ารับ',32,85],['sw','S','สวิตช์',32,85,22],['lamp','A','หลอดไฟ',86,48]],s:['L-ML1 N-MN1 ML2-CMLi MN2-Cg1 E-Cg2 Cg3-CMNi CMNo-Cn1 CMLo-CI1 CI1-CI2 CI2-CI3 CI3-CI4 CB1-KL Cn2-KN Cg4-K⏚ KL-S1 S2-A1 KN-A2'],ok:'สังเกตว่า N จากมิเตอร์เข้าบาร์กราวด์ก่อนเข้าเมน แบบจำลองนี้ยังไม่มีเครื่องตัดไฟรั่ว (RCD) งานจริงต้องให้ช่างทำและตรวจ'},
+{n:'11. ปั๊มน้ำ 1 เฟส',t:'มอเตอร์ปั๊มน้ำ 1 เฟสแบบคาปาซิเตอร์รัน มีขดลวดหลักและขดลวดช่วย โดยมีจุดร่วม C ต่อ L ผ่านเพรสเชอร์สวิตช์ไปที่ปลายขดลวดหลัก และไปที่คาปาซิเตอร์ซึ่งอนุกรมกับปลายขดลวดช่วย ส่วน C ต่อ N และโครงปั๊มต่อดิน',p:[['sw','S','เพรสเชอร์สวิตช์',24,36],['cap','K','คาปาซิเตอร์',72,36],['pump','P','ปั๊มน้ำ',50,78]],s:['L-S1 S2-PM S2-K1 K2-PA N-PC E-P⏚','L-S1 S2-PC PM-N PA-K1 K2-N E-P⏚'],ok:'ขดลวดหลักรับไฟตรง ส่วนขดลวดช่วยผ่านคาปาซิเตอร์เพื่อให้เฟสเหลื่อมกัน มอเตอร์จึงเริ่มหมุนเองได้ ถ้าไม่ต่อคาปาซิเตอร์ มอเตอร์จะครางแต่ไม่หมุน และต้องต่อดินเสมอ (เพรสเชอร์สวิตช์จริงจะตัดต่ออัตโนมัติตามแรงดันน้ำ ที่นี่แตะเพื่อสลับเอง)'}];
 const wide=matchMedia('(min-width:860px)');let A=wide.matches?4/3:1; // board width : height
 const SRC=[['L',12,13],['N',28,13],['E',44,13]];
 const pairs=s=>s.split(' ').map(w=>w.split('-'));
@@ -87,6 +88,8 @@ function solve(l,wires,st){
     if(k==='cu'){for(let n=2;n<=5;n++)j(i+'g1',i+'g'+n);j(i+'n1',i+'n2');j(i+'n1',i+'n3');for(let n=1;n<=4;n++)if(!st['q'+n])j(i+'I'+n,i+'B'+n);if(st[i]){j(i+'MLi',i+'MLo');j(i+'MNi',i+'MNo')}}
     if(k==='two')j(i+'COM',i+(st[i]?'2':'1'));
     if(k==='photo'){if(st[i])j(i+'L',i+'โหลด');els.push([i+'L',i+'N',1000,i])}
+    if(k==='cap')els.push([i+'1',i+'2',3,i]);
+    if(k==='pump'){els.push([i+'C',i+'M',8,i]);els.push([i+'C',i+'A',8,i+'a'])}
     if(k==='lamp'||k==='vlamp')els.push([i+'1',i+'2',10,i]);
     if(k==='ledtube'){j(i+'a1',i+'a2');j(i+'b1',i+'b2');els.push([i+'a1',i+'b1',10,i])}
     if(k==='sock')els.push([i+'L',i+'N',1000,i]);
@@ -103,14 +106,14 @@ function solve(l,wires,st){
   const V=a=>{const p=f(a);if(p in fix)return fix[p];const i=nodes.indexOf(p);return M[i][n]/M[i][i]};
   const volts={},sig=[];
   for(const[a,b,,i]of els){volts[i]=Math.abs(V(a)-V(b));let v=[a,b].map(t=>Math.round(V(t))+(f(t)===f('E')?'E':''));const k=l.p.find(p=>p[1]===i);if(!k||!['sock','photo'].includes(k[0]))v.sort();sig.push(i+v)}
-  for(const[k,i]of l.p)if(k==='sock')sig.push(i+(f(i+'⏚')===f('E')));
+  for(const[k,i]of l.p)if(k==='sock'||k==='pump')sig.push(i+(f(i+'⏚')===f('E')));
   return{volts,sig:sig.join('|'),f,V,els};
 }
 const toggles=l=>l.p.filter(p=>['sw','two','photo','cu'].includes(p[0]));
 // terminals that are interchangeable on the real device: any such wiring is just as correct
 function swaps(l){const o=[],pair=(x,y)=>({[x]:y,[y]:x});
   for(const[k,i]of l.p){
-    if(['sw','lamp','vlamp','ballast','starter'].includes(k))o.push(pair(i+'1',i+'2'));
+    if(['sw','lamp','vlamp','ballast','starter','cap'].includes(k))o.push(pair(i+'1',i+'2'));
     if(k==='tube'||k==='ledtube')o.push(pair(i+'a1',i+'a2'),pair(i+'b1',i+'b2'),{...pair(i+'a1',i+'b1'),...pair(i+'a2',i+'b2')});
   }return o}
 // every way of relabelling those terminals, applied to the learner's wires
@@ -158,10 +161,10 @@ try{R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(deviceP
   scene.add(new THREE.HemisphereLight(0xffffff,0x667066,.9));const d=new THREE.DirectionalLight(0xffffff,.5);d.position.set(-30,40,80);scene.add(d)}catch(e){R=null}
 const W3=(x,y,z)=>new THREE.Vector3(x-50*A,50-y,z);
 function pos(x,y,z){if(!R)return[x/A,y];const v=W3(x,y,z).project(cam);return[(v.x+1)*50,(1-v.y)*50]}
-const SIZE={lamp:[18,12],vlamp:[13,26],ledtube:[70,19],sw:[20,13],two:[24,19],sock:[24,22],ballast:[28,11],tube:[70,19],starter:[20,11],photo:[30,20],meter:[24,20],cu:[66,45]};
+const SIZE={cap:[20,12],pump:[56,24],lamp:[18,12],vlamp:[13,26],ledtube:[70,19],sw:[20,13],two:[24,19],sock:[24,22],ballast:[28,11],tube:[70,19],starter:[20,11],photo:[30,20],meter:[24,20],cu:[66,45]};
 function wireColor(a,s,b){
   if(LS[cur].rod){const N=i=>/^(N|MN\d|CMN[io]|Cn\d|KN)$/.test(i),G=i=>/^(E|Cg\d|K⏚)$/.test(i);return N(a)||N(b)?'#2f8fe0':G(a)||G(b)?'#3c9b35':'#8b4a20'}const f=s.f;if(!f)return'#b3261e';const g=solve(LS[cur],wires,{}).f;return g&&g(a)===g('E')?'#3c9b35':g&&g(a)===g('N')?'#2f8fe0':'#8b4a20'}
-function glow(l,s){const o={};for(const[k,i]of l.p){if(!power||s.short)continue;if(k==='lamp'||k==='vlamp'||k==='ledtube')o[i]=Math.min(1,s.volts[i]/230);if(k==='tube'&&correct(l,wires)&&st.S)o[i]=1;if(k==='sock'&&s.volts[i]>200)o[i]=.5}return o}
+function glow(l,s){const o={};for(const[k,i]of l.p){if(!power||s.short)continue;if(k==='lamp'||k==='vlamp'||k==='ledtube')o[i]=Math.min(1,s.volts[i]/230);if(k==='pump'&&s.volts[i]>200&&s.volts[i+'a']>50)o[i]=1;if(k==='tube'&&correct(l,wires)&&st.S)o[i]=1;if(k==='sock'&&s.volts[i]>200)o[i]=.5}return o}
 // 3D test screwdriver and multimeter
 function tools3d(at){
   if(tool==='wire')return;
@@ -269,6 +272,7 @@ function draw(){
       mesh(new THREE.BoxGeometry(w,h,4),k==='src'?'#8d9a94':'#f8f8f3',x,y,0);
       if(k==='lamp'||k==='vlamp')mesh(new THREE.SphereGeometry(4,24,16),col(i),x,k==='vlamp'?y:y-3,5,lit[i]>0);
       if(k==='tube'||k==='ledtube'){const g=new THREE.CylinderGeometry(3.5,3.5,60,24);g.rotateZ(Math.PI/2);mesh(g,col(i),x,y,5,lit[i]>0)}
+      if(k==='pump'){const g=new THREE.CylinderGeometry(6,6,30,24);g.rotateZ(Math.PI/2);mesh(g,lit[i]?'#5aa9e6':'#7f9aa8',x,y+2,5,lit[i]>0)}
       if(k==='sock')mesh(new THREE.SphereGeometry(1.8,12,8),lit[i]?'#ffb000':'#59635e',x,y-6,3,lit[i]>0);
       if(k==='sw'||k==='two')mesh(new THREE.BoxGeometry(4,6,4),st[i]?'#d63b2f':'#2c3531',x,y+(st[i]?-3:1),3);
       if(k==='meter')mesh(new THREE.BoxGeometry(8,4,2),'#7fa7a0',x,y+1,3);
