@@ -53,7 +53,7 @@ button[aria-pressed="true"]:not(.term){border-color:var(--accent);box-shadow:ins
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 // parts: [kind,id,name,x,y]
-const OFF={cap:[['1',-7,0],['2',7,0]],pump:[['M',-21,-4,'หลัก'],['C',-7,-4,'C'],['A',7,-4,'ช่วย'],['⏚',21,-4,'⏚']],lamp:[['1',-7,0],['2',7,0]],vlamp:[['1',0,-9],['2',0,9]],ledtube:[['a1',-33,-5],['a2',-33,7],['b1',33,-5],['b2',33,7]],sw:[['1',-7,0],['2',7,0]],two:[['COM',-9,0],['1',8,-6],['2',8,6]],
+const OFF={cb2:[['Li',-7,-7,'L'],['Ni',7,-7,'N'],['Lo',-7,7,'L'],['No',7,7,'N']],mc:[['1',-10,-9,'L1'],['3',10,-9,'L2'],['2',-10,9,'T1'],['4',10,9,'T2'],['A1',-16,0,'A1'],['A2',16,0,'A2']],ol:[['1',-8,-7,'1'],['3',8,-7,'3'],['2',-8,7,'2'],['4',8,7,'4']],pmot:[['L',-12,0],['N',0,0],['⏚',12,0]],xf:[['P1',-8,-8,'220'],['P2',8,-8,'220'],['S1',-8,8,'24'],['S2',8,8,'24']],relay:[['A',-8,-7,'A1'],['B',8,-7,'A2'],['C',-8,7,'COM'],['N',8,7,'NO']],cap:[['1',-7,0],['2',7,0]],pump:[['M',-21,-4,'หลัก'],['C',-7,-4,'C'],['A',7,-4,'ช่วย'],['⏚',21,-4,'⏚']],lamp:[['1',-7,0],['2',7,0]],vlamp:[['1',0,-9],['2',0,9]],ledtube:[['a1',-33,-5],['a2',-33,7],['b1',33,-5],['b2',33,7]],sw:[['1',-7,0],['2',7,0]],two:[['COM',-9,0],['1',8,-6],['2',8,6]],
 sock:[['N',-8,0],['L',8,0],['⏚',0,8]],ballast:[['1',-10,0],['2',10,0]],tube:[['a1',-33,-5],['a2',-33,7],['b1',33,-5],['b2',33,7]],starter:[['1',-7,0],['2',7,0]],photo:[['L',-11,3],['N',0,9],['โหลด',11,3]],
 meter:[['L1',-7,-4],['N1',7,-4],['L2',-7,6],['N2',7,6]],cu:[['MLi',-27,-14,'L'],['MNi',-18,-14,'N'],['MLo',-27,12,'L'],['MNo',-18,12,'N'],...[1,2,3,4,5].map(n=>['g'+n,-17+n*8.8,-14,'⏚']),...[1,2,3,4].map(n=>['B'+n,-15+n*10,-3,''+n]),...[1,2,3,4].map(n=>['I'+n,-15+n*10,9,'L']),...[1,2,3].map(n=>['n'+n,-14+n*10,19,'N'])]};
 // inside of the consumer unit: [dx,dy,width,height,color]
@@ -71,7 +71,8 @@ const LS=[
 {n:'8. เต้ารับ + สวิตช์ไฟ',t:'ต่อไฟเข้าเต้ารับก่อน แล้วพ่วง L จากเต้ารับเข้าสวิตช์ไปหลอด และพ่วง N จากเต้ารับไปหลอด เต้ารับมีไฟตลอด ส่วนสวิตช์คุมเฉพาะหลอด',p:[['sock','K','เต้ารับ',24,52],['sw','S','สวิตช์',70,48],['lamp','A','หลอดไฟ',70,76]],s:['L-KL N-KN E-K⏚ KL-S1 S2-A2 KN-A1'],ok:'ปิดสวิตช์ หลอดดับ แต่เต้ารับยังมีไฟ'},
 {n:'9. สวิตช์เปิดปิดด้วยแสง',t:'โฟโต้สวิตช์ 3 สาย: L และ N เลี้ยงตัวเซนเซอร์ ขั้วโหลดจ่ายไฟให้หลอด (สีสายต่างกันตามยี่ห้อ ให้ดูคู่มือของรุ่นจริง)',p:[['photo','F','โฟโต้สวิตช์',34,48],['lamp','A','หลอดหน้าบ้าน',68,76]],s:['L-FL N-FN Fโหลด-A1 A2-N'],ok:'เลื่อนแถบแสง: มืดกว่า 30% หลอดติด สว่างเกิน 40% หลอดดับ (ค่าสมมติ)'},
 {n:'10. เดินสายบนผนัง: มิเตอร์ถึงหลอดไฟ',t:'1) L: การไฟฟ้า → มิเตอร์ → เมนด้านบน  2) N: การไฟฟ้า → มิเตอร์ → บาร์กราวด์ → เมนด้านบน  3) แท่งดิน → บาร์กราวด์  4) N เมนด้านล่าง → บาร์นิวตรอน  5) L เมนด้านล่าง → จัมเปอร์เข้าขั้ว L ของลูกย่อย  6) ช่อง 1 → เต้ารับ แล้วพ่วง L จากเต้ารับเข้าสวิตช์ (บ็อกเดียวกัน) → หลอด  7) N ของเต้ารับเข้าบาร์นิวตรอน แล้วพ่วง N จากเต้ารับไปหลอด (L กับ N ไปด้วยกันในแนวเดียว)  8) ดินของเต้ารับเข้าบาร์กราวด์',rod:[8,74],need:[['N','MN1'],['MN2','Cg'],['KL','S1'],['KN','A2']],p:[['meter','M','มิเตอร์การไฟฟ้า',78,17],['cu','C','ตู้คอนซูเมอร์ 4 ช่อง',36,44],['sock','K','เต้ารับ',32,85],['sw','S','สวิตช์',32,85,22],['lamp','A','หลอดไฟ',86,48]],s:['L-ML1 N-MN1 ML2-CMLi MN2-Cg1 E-Cg2 Cg3-CMNi CMNo-Cn1 CMLo-CI1 CI1-CI2 CI2-CI3 CI3-CI4 CB1-KL Cn2-KN Cg4-K⏚ KL-S1 S2-A1 KN-A2'],ok:'สังเกตว่า N จากมิเตอร์เข้าบาร์กราวด์ก่อนเข้าเมน แบบจำลองนี้ยังไม่มีเครื่องตัดไฟรั่ว (RCD) งานจริงต้องให้ช่างทำและตรวจ'},
-{n:'11. ปั๊มน้ำ 1 เฟส',t:'มอเตอร์ปั๊มน้ำ 1 เฟสแบบคาปาซิเตอร์รัน มีขดลวดหลักและขดลวดช่วย โดยมีจุดร่วม C ต่อ L ผ่านเพรสเชอร์สวิตช์ไปที่ปลายขดลวดหลัก และไปที่คาปาซิเตอร์ซึ่งอนุกรมกับปลายขดลวดช่วย ส่วน C ต่อ N และโครงปั๊มต่อดิน',p:[['sw','S','เพรสเชอร์สวิตช์',24,36],['cap','K','คาปาซิเตอร์',72,36],['pump','P','ปั๊มน้ำ',50,78]],s:['L-S1 S2-PM S2-K1 K2-PA N-PC E-P⏚','L-S1 S2-PC PM-N PA-K1 K2-N E-P⏚'],ok:'ขดลวดหลักรับไฟตรง ส่วนขดลวดช่วยผ่านคาปาซิเตอร์เพื่อให้เฟสเหลื่อมกัน มอเตอร์จึงเริ่มหมุนเองได้ ถ้าไม่ต่อคาปาซิเตอร์ มอเตอร์จะครางแต่ไม่หมุน และต้องต่อดินเสมอ (เพรสเชอร์สวิตช์จริงจะตัดต่ออัตโนมัติตามแรงดันน้ำ ที่นี่แตะเพื่อสลับเอง)'}];
+{n:'11. ปั๊มน้ำ 1 เฟส',t:'มอเตอร์ปั๊มน้ำ 1 เฟสแบบคาปาซิเตอร์รัน มีขดลวดหลักและขดลวดช่วย โดยมีจุดร่วม C ต่อ L ผ่านเพรสเชอร์สวิตช์ไปที่ปลายขดลวดหลัก และไปที่คาปาซิเตอร์ซึ่งอนุกรมกับปลายขดลวดช่วย ส่วน C ต่อ N และโครงปั๊มต่อดิน',p:[['sw','S','เพรสเชอร์สวิตช์',24,36],['cap','K','คาปาซิเตอร์',72,36],['pump','P','ปั๊มน้ำ',50,78]],s:['L-S1 S2-PM S2-K1 K2-PA N-PC E-P⏚','L-S1 S2-PC PM-N PA-K1 K2-N E-P⏚'],ok:'ขดลวดหลักรับไฟตรง ส่วนขดลวดช่วยผ่านคาปาซิเตอร์เพื่อให้เฟสเหลื่อมกัน มอเตอร์จึงเริ่มหมุนเองได้ ถ้าไม่ต่อคาปาซิเตอร์ มอเตอร์จะครางแต่ไม่หมุน และต้องต่อดินเสมอ (เพรสเชอร์สวิตช์จริงจะตัดต่ออัตโนมัติตามแรงดันน้ำ ที่นี่แตะเพื่อสลับเอง)'},
+{n:'12. ปั๊มน้ำคุมด้วยลูกลอยและคอนแทคเตอร์',rt:1,dense:1,on:{Q:true},t:'วงจรกำลัง: L N → เบรกเกอร์ → คอนแทคเตอร์ L1/L2 → T1/T2 → โอเวอร์โหลด → มอเตอร์ปั๊ม (ต่อดิน)  วงจรควบคุม 24 V: หม้อแปลงรับ 220 V หลังเบรกเกอร์ ขั้วรอง 24 V ไปที่ซีเล็กเตอร์ ตำแหน่ง 1 ออโต้ ผ่านลูกลอย (ปิดเมื่อน้ำพร่อง) เข้าคอยล์รีเลย์ และหน้าสัมผัส COM-NO ของรีเลย์ป้อนคอยล์คอนแทคเตอร์ ตำแหน่ง 2 มือ ผ่านปุ่มกดเข้าคอยล์คอนแทคเตอร์ตรง  ปลายอีกด้านของคอยล์ทุกตัวกลับขั้ว 24 V อีกขั้ว',p:[['cb2','Q','เบรกเกอร์',22,30],['mc','K','คอนแทคเตอร์',22,62],['ol','O','โอเวอร์โหลด',22,88],['pmot','P','ปั๊มน้ำ',52,88],['xf','T','หม้อแปลง 220/24 V',58,26],['two','W','ซีเล็กเตอร์ 1=ออโต้ 2=มือ',56,50],['sw','F','ลูกลอย',84,26],['sw','M','ปุ่มเปิดมือ',84,46],['relay','R','รีเลย์',78,66]],s:['L-QLi N-QNi QLo-K1 QNo-K3 K2-O1 K4-O3 O2-PL O4-PN E-P⏚ QLo-TP1 QNo-TP2 TS1-WCOM W1-F1 F2-RA RB-TS2 TS1-RC RN-KA1 W2-M1 M2-KA1 KA2-TS2'],ok:'ลองสลับซีเล็กเตอร์ ตำแหน่ง 1 ออโต้: ลูกลอยปิด (น้ำพร่อง) รีเลย์ดูด คอนแทคเตอร์ดูด ปั๊มหมุน ลูกลอยเปิด (น้ำเต็ม) ปั๊มหยุด  ตำแหน่ง 2 มือ: กดปุ่มเปิดมือเพื่อสั่งปั๊มเอง วงจรควบคุม 24 V ปลอดภัยกว่าสวิตช์ที่ใช้ 220 V ตรงๆ แบบจำลองยังไม่มีเครื่องตัดไฟรั่วและฟิวส์ งานจริงให้ช่างไฟฟ้าทำ'}];
 const wide=matchMedia('(min-width:860px)');let A=wide.matches?4/3:1; // board width : height
 const SRC=[['L',12,13],['N',28,13],['E',44,13]];
 const pairs=s=>s.split(' ').map(w=>w.split('-'));
@@ -79,11 +80,17 @@ function terms(l){const o=SRC.map(([id,x,y])=>({id,x:x*A,y,label:id==='E'?'⏚':
   // schematic lesson: supply down the left side, L on the top rail and N on the bottom rail
   if(l.sch)[28,86,56].forEach((y,n)=>Object.assign(o[n],{x:10*A,y}));
   if(l.rod)Object.assign(o[2],{x:l.rod[0]*A,y:l.rod[1]});return o}
-function solve(l,wires,st){
+function core(l,wires,st,dyn,sec){
   const up={},f=a=>{while(up[a]&&up[a]!==a)a=up[a];return a},j=(a,b)=>{a=f(a);b=f(b);if(a!==b)up[a]=b},els=[];
   wires.forEach(w=>j(...w));
   for(const[k,i]of l.p){
     if(k==='sw'&&st[i])j(i+'1',i+'2');
+    if(k==='cb2'&&st[i]){j(i+'Li',i+'Lo');j(i+'Ni',i+'No')}
+    if(k==='mc'){els.push([i+'A1',i+'A2',100,i]);if(dyn[i]){j(i+'1',i+'2');j(i+'3',i+'4')}}
+    if(k==='ol'){j(i+'1',i+'2');j(i+'3',i+'4')}
+    if(k==='relay'){els.push([i+'A',i+'B',100,i]);if(dyn[i])j(i+'C',i+'N')}
+    if(k==='xf')els.push([i+'P1',i+'P2',2000,i]);
+    if(k==='pmot')els.push([i+'L',i+'N',10,i]);
     if(k==='meter'){j(i+'L1',i+'L2');j(i+'N1',i+'N2')}
     if(k==='cu'){for(let n=2;n<=5;n++)j(i+'g1',i+'g'+n);j(i+'n1',i+'n2');j(i+'n1',i+'n3');for(let n=1;n<=4;n++)if(!st['q'+n])j(i+'I'+n,i+'B'+n);if(st[i]){j(i+'MLi',i+'MLo');j(i+'MNi',i+'MNo')}}
     if(k==='two')j(i+'COM',i+(st[i]?'2':'1'));
@@ -98,18 +105,30 @@ function solve(l,wires,st){
     if(k==='tube'){els.push([i+'a1',i+'a2',2,i+'a']);els.push([i+'b1',i+'b2',3,i+'b'])}
   }
   if(f('L')===f('N')||f('L')===f('E')||(!l.rod&&f('N')===f('E')))return{short:true};
-  const fix={[f('L')]:230,[f('N')]:0,[f('E')]:0};
+  const fix={[f('L')]:230,[f('N')]:0,[f('E')]:0},xf=l.p.find(p=>p[0]==='xf');
+  if(sec&&xf){const a=f(xf[1]+'S1'),b=f(xf[1]+'S2');if(a===b)return{short:true};if(!(a in fix))fix[a]=24;if(!(b in fix))fix[b]=0}
   const nodes=[...new Set([...terms(l).map(t=>f(t.id)),...els.flatMap(e=>[f(e[0]),f(e[1])])])].filter(n=>!(n in fix)),n=nodes.length;
   const M=nodes.map((_,r)=>{const row=Array(n+1).fill(0);row[r]=1e-9;return row});
   for(const[a,b,R]of els)for(const[p,q]of[[f(a),f(b)],[f(b),f(a)]]){const r=nodes.indexOf(p);if(r<0||p===q)continue;M[r][r]+=1/R;const c=nodes.indexOf(q);if(c<0)M[r][n]+=fix[q]/R;else M[r][c]-=1/R}
   for(let c=0;c<n;c++)for(let r=0;r<n;r++)if(r!==c){const k=M[r][c]/M[c][c];for(let x=c;x<=n;x++)M[r][x]-=k*M[c][x]}
   const V=a=>{const p=f(a);if(p in fix)return fix[p];const i=nodes.indexOf(p);return M[i][n]/M[i][i]};
   const volts={},sig=[];
-  for(const[a,b,,i]of els){volts[i]=Math.abs(V(a)-V(b));let v=[a,b].map(t=>Math.round(V(t))+(f(t)===f('E')?'E':''));const k=l.p.find(p=>p[1]===i);if(!k||!['sock','photo'].includes(k[0]))v.sort();sig.push(i+v)}
-  for(const[k,i]of l.p)if(k==='sock'||k==='pump')sig.push(i+(f(i+'⏚')===f('E')));
+  for(const[a,b,,i]of els){volts[i]=Math.abs(V(a)-V(b));let v=[a,b].map(t=>Math.round(V(t))+(f(t)===f('E')?'E':''));const k=l.p.find(p=>p[1]===i);if(!k||!['sock','photo','pmot'].includes(k[0]))v.sort();sig.push(i+v)}
+  for(const[k,i]of l.p)if(k==='sock'||k==='pump'||k==='pmot')sig.push(i+(f(i+'⏚')===f('E')));
   return{volts,sig:sig.join('|'),f,V,els};
 }
-const toggles=l=>l.p.filter(p=>['sw','two','photo','cu'].includes(p[0]));
+// contactor and relay contacts follow their coils; the transformer secondary lives only while its primary does
+function solve(l,wires,st){
+  const xf=l.p.find(p=>p[0]==='xf'),dy=l.p.filter(p=>p[0]==='mc'||p[0]==='relay');
+  if(!xf&&!dy.length)return core(l,wires,st,{},false);
+  let dyn={},s;
+  for(let n=0;n<5;n++){
+    s=core(l,wires,st,dyn,false);if(s.short)return s;
+    if(xf&&s.volts[xf[1]]>200){s=core(l,wires,st,dyn,true);if(s.short)return s}
+    const nd={};for(const[,i]of dy)nd[i]=s.volts[i]>15;
+    if(dy.every(([,i])=>nd[i]===!!dyn[i])){s.dyn=nd;return s}dyn=nd}
+  s.dyn=dyn;return s}
+const toggles=l=>l.p.filter(p=>['sw','two','photo','cu','cb2'].includes(p[0]));
 // terminals that are interchangeable on the real device: any such wiring is just as correct
 function swaps(l){const o=[],pair=(x,y)=>({[x]:y,[y]:x});
   for(const[k,i]of l.p){
@@ -161,10 +180,11 @@ try{R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(deviceP
   scene.add(new THREE.HemisphereLight(0xffffff,0x667066,.9));const d=new THREE.DirectionalLight(0xffffff,.5);d.position.set(-30,40,80);scene.add(d)}catch(e){R=null}
 const W3=(x,y,z)=>new THREE.Vector3(x-50*A,50-y,z);
 function pos(x,y,z){if(!R)return[x/A,y];const v=W3(x,y,z).project(cam);return[(v.x+1)*50,(1-v.y)*50]}
-const SIZE={cap:[20,12],pump:[56,24],lamp:[18,12],vlamp:[13,26],ledtube:[70,19],sw:[20,13],two:[24,19],sock:[24,22],ballast:[28,11],tube:[70,19],starter:[20,11],photo:[30,20],meter:[24,20],cu:[66,45]};
+const SIZE={cb2:[22,18],mc:[40,26],ol:[30,18],pmot:[40,16],xf:[26,22],relay:[26,22],cap:[20,12],pump:[56,24],lamp:[18,12],vlamp:[13,26],ledtube:[70,19],sw:[20,13],two:[24,19],sock:[24,22],ballast:[28,11],tube:[70,19],starter:[20,11],photo:[30,20],meter:[24,20],cu:[66,45]};
 function wireColor(a,s,b){
+  if(LS[cur].rt){const C=i=>/^(TS\d|W(COM|\d)|F\d|M\d|R[ABCN]|KA\d)$/.test(i),N=i=>/^(N|QNi|QNo|K3|K4|O3|O4|PN|TP2)$/.test(i),G=i=>/^(E|P⏚)$/.test(i);return C(a)||C(b)?'#e0a020':N(a)||N(b)?'#2f8fe0':G(a)||G(b)?'#3c9b35':'#8b4a20'}
   if(LS[cur].rod){const N=i=>/^(N|MN\d|CMN[io]|Cn\d|KN)$/.test(i),G=i=>/^(E|Cg\d|K⏚)$/.test(i);return N(a)||N(b)?'#2f8fe0':G(a)||G(b)?'#3c9b35':'#8b4a20'}const f=s.f;if(!f)return'#b3261e';const g=solve(LS[cur],wires,{}).f;return g&&g(a)===g('E')?'#3c9b35':g&&g(a)===g('N')?'#2f8fe0':'#8b4a20'}
-function glow(l,s){const o={};for(const[k,i]of l.p){if(!power||s.short)continue;if(k==='lamp'||k==='vlamp'||k==='ledtube')o[i]=Math.min(1,s.volts[i]/230);if(k==='pump'&&s.volts[i]>200&&s.volts[i+'a']>50)o[i]=1;if(k==='tube'&&correct(l,wires)&&st.S)o[i]=1;if(k==='sock'&&s.volts[i]>200)o[i]=.5}return o}
+function glow(l,s){const o={};for(const[k,i]of l.p){if(!power||s.short)continue;if(k==='lamp'||k==='vlamp'||k==='ledtube')o[i]=Math.min(1,s.volts[i]/230);if(k==='pump'&&s.volts[i]>200&&s.volts[i+'a']>50)o[i]=1;if(k==='pmot'&&s.volts[i]>200)o[i]=1;if(k==='tube'&&correct(l,wires)&&st.S)o[i]=1;if(k==='sock'&&s.volts[i]>200)o[i]=.5}return o}
 // 3D test screwdriver and multimeter
 function tools3d(at){
   if(tool==='wire')return;
@@ -180,7 +200,7 @@ function tools3d(at){
     add(new THREE.SphereGeometry(1.3,16,12),lam(hotPen?'#ff2a00':'#5a4a42',{emissive:hotPen?0xff3300:0}),tip.clone().addScaledVector(dir,13));
     return;
   }
-  const right=surface(LS[cur]),mx=right?100*A-12:LS[cur].sch?27*A:12,my=LS[cur].sch?65:83,side=right?-1:1;
+  const right=surface(LS[cur])||LS[cur].rt,mx=right?100*A-12:LS[cur].sch?27*A:12,my=LS[cur].sch?65:LS[cur].rt?90:83,side=right?-1:1;
   add(new THREE.BoxGeometry(20,27,5),lam('#f2b50f'),W3(mx,my,5));
   const cv=document.createElement('canvas');cv.width=256;cv.height=128;const c=cv.getContext('2d');
   c.fillStyle='#b9d8b0';c.fillRect(0,0,256,128);c.fillStyle='#102016';c.font='bold 58px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(short,128,66,240);
@@ -230,7 +250,7 @@ function runSvg(pts,color,core){
   return h;
 }
 // links inside the unit are bare runs; the main-to-branch jumper is a copper comb under the breakers
-const boxLink=(a,b)=>[a,b].sort().join()==='KL,S1',drop=(a,b)=>[a,b].some(i=>i==='L'||i==='N'),internal=(a,b)=>LS[cur].sch||LS[cur].rod&&drop(a,b)||boxLink(a,b)||a[0]==='C'&&b[0]==='C',isJumper=(a,b)=>[a,b].every(i=>/^C(MLo|I\d)$/.test(i));
+const boxLink=(a,b)=>[a,b].sort().join()==='KL,S1',drop=(a,b)=>[a,b].some(i=>i==='L'||i==='N'),internal=(a,b)=>LS[cur].sch||LS[cur].rt||LS[cur].rod&&drop(a,b)||boxLink(a,b)||a[0]==='C'&&b[0]==='C',isJumper=(a,b)=>[a,b].every(i=>/^C(MLo|I\d)$/.test(i));
 const JUMPER=pairs('CMLo-CI1 CI1-CI2 CI2-CI3 CI3-CI4');
 const has=([a,b])=>wires.some(w=>w.includes(a)&&w.includes(b));
 // right-angle schematic: middle rail feeds the tops of the parallel lamps, bottom rail is N
@@ -238,7 +258,7 @@ function schPath(p,q,a,b){const any=re=>re.test(a)||re.test(b),via=y=>[[p.x,p.y]
   if(any(/^(N|B2|C2)$/))return via(86);if(any(/^(B1|C1)$/))return via(43);
   if(Math.abs(p.y-q.y)>1)return[[p.x,p.y],[q.x,p.y],[q.x,q.y]];
   return['L,S1','A1,S2'].includes([a,b].sort().join())?[[p.x,p.y],[q.x,q.y]]:via(19)}
-function inside(p,q,a,b){if(LS[cur].sch)return schPath(p,q,a,b);if(drop(a,b)&&[a,b].some(i=>/^M[LN]1$/.test(i))){const y=[a,b].includes('L')?5.5:8;return[[p.x,p.y],[p.x,y],[q.x,y],[q.x,q.y]]}if(boxLink(a,b))return[[p.x,p.y],[q.x,q.y]];if(!isJumper(a,b))return route(p,q,0);const y=Math.max(p.y,q.y)+(Math.abs(p.y-q.y)<1?4:1);return[[p.x,p.y],[p.x,y],[q.x,y],[q.x,q.y]]}
+function inside(p,q,a,b,n=0){if(LS[cur].sch)return schPath(p,q,a,b);if(LS[cur].rt)return route(p,q,n);if(drop(a,b)&&[a,b].some(i=>/^M[LN]1$/.test(i))){const y=[a,b].includes('L')?5.5:8;return[[p.x,p.y],[p.x,y],[q.x,y],[q.x,q.y]]}if(boxLink(a,b))return[[p.x,p.y],[q.x,q.y]];if(!isJumper(a,b))return route(p,q,0);const y=Math.max(p.y,q.y)+(Math.abs(p.y-q.y)<1?4:1);return[[p.x,p.y],[p.x,y],[q.x,y],[q.x,q.y]]}
 // the switched L and the lamp's N share one run from the box to the lamp
 const feed=(a,b)=>{for(const[c,k]of[[a,b],[b,a]]){if(/^CB\d$/.test(c)&&k==='KL')return[c,k,-.9];if(/^Cn\d$/.test(c)&&k==='KN')return[c,k,.01];if(/^Cg\d$/.test(c)&&k==='K⏚')return[c,k,.9]}};
 const twin=(a,b)=>{const k=[a,b].sort().join();return feed(a,b)?2:k==='A1,S2'?-1:k==='A2,KN'?1:0};
@@ -273,12 +293,15 @@ function draw(){
       if(k==='lamp'||k==='vlamp')mesh(new THREE.SphereGeometry(4,24,16),col(i),x,k==='vlamp'?y:y-3,5,lit[i]>0);
       if(k==='tube'||k==='ledtube'){const g=new THREE.CylinderGeometry(3.5,3.5,60,24);g.rotateZ(Math.PI/2);mesh(g,col(i),x,y,5,lit[i]>0)}
       if(k==='pump'){const g=new THREE.CylinderGeometry(6,6,30,24);g.rotateZ(Math.PI/2);mesh(g,lit[i]?'#5aa9e6':'#7f9aa8',x,y+2,5,lit[i]>0)}
+      if(k==='pmot'){const g=new THREE.CylinderGeometry(6,6,30,24);g.rotateZ(Math.PI/2);mesh(g,lit[i]?'#5aa9e6':'#7f9aa8',x,y,5,lit[i]>0)}
+      if(k==='cb2')mesh(new THREE.BoxGeometry(5,8,4),st[i]?'#d63b2f':'#2c3531',x,y+(st[i]?-4:2),3);
+      if(k==='mc'||k==='relay')mesh(new THREE.BoxGeometry(6,4,3),s.dyn&&s.dyn[i]?'#2f9e44':'#8d9a94',x,y,3);
       if(k==='sock')mesh(new THREE.SphereGeometry(1.8,12,8),lit[i]?'#ffb000':'#59635e',x,y-6,3,lit[i]>0);
       if(k==='sw'||k==='two')mesh(new THREE.BoxGeometry(4,6,4),st[i]?'#d63b2f':'#2c3531',x,y+(st[i]?-3:1),3);
       if(k==='meter')mesh(new THREE.BoxGeometry(8,4,2),'#7fa7a0',x,y+1,3);
       if(k==='cu')cuInside(st[i],st).forEach(([dx,dy,cw,ch,c],n)=>mesh(new THREE.BoxGeometry(cw,ch,1.2),c,x+dx,y+dy,2.2+(n>2?(n%2?1.2:0):0)));
       if(k==='photo')mesh(new THREE.SphereGeometry(4,20,12),st[i]?'#35406b':'#f2c230',x,y-4,3)}
-    wires.forEach(([a,b],n)=>{const p=at(a),q=at(b);if(internal(a,b)){const v=inside(p,q,a,b).map(([x,y])=>W3(x,y,3.4)),jm=isJumper(a,b),m=new THREE.MeshLambertMaterial({color:jm?'#c87533':wireColor(a,s,b)});
+    wires.forEach(([a,b],n)=>{const p=at(a),q=at(b);if(internal(a,b)){const v=inside(p,q,a,b,n).map(([x,y])=>W3(x,y,3.4)),jm=isJumper(a,b),m=new THREE.MeshLambertMaterial({color:jm?'#c87533':wireColor(a,s,b)});
       for(let k=1;k<v.length;k++){const len=Math.hypot(v[k].x-v[k-1].x,v[k].y-v[k-1].y);if(!len)continue;const c=new THREE.Mesh(new THREE.CylinderGeometry(jm?.9:.55,jm?.9:.55,len,10),m);c.position.copy(v[k-1].clone().lerp(v[k],.5));c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v[k].clone().addScaledVector(v[k-1],-1).normalize());group.add(c)}return}
       if(surface(l)){if(twin(a,b)){const t=twinRun(a,b);return run3d(t.center,wireColor(a,s,b),0,t.core)}return run3d(route(p,q,n),wireColor(a,s,b),n)}const z=9+n%4*1.5;const c=new THREE.CatmullRomCurve3([W3(p.x,p.y,3),W3((p.x*3+q.x)/4,(p.y*3+q.y)/4+3,z),W3((p.x+q.x*3)/4,(p.y+q.y*3)/4+3,z),W3(q.x,q.y,3)]);mesh(new THREE.TubeGeometry(c,40,.7,8),wireColor(a,s),50*A,50,0)});
     tools3d(at);
@@ -288,23 +311,23 @@ function draw(){
     let h=shared?`<rect x="${32*A-13}" y="72.5" width="46" height="25" rx="3" fill="#c3cbc6" stroke="#6f7a75" stroke-width=".6"/>`:'';for(const[k,i,,x,y]of parts){const[w,t]=size(k);if(k==='src'&&l.rod){for(const[cx,cy,cw,ch,c]of poleParts())h+=`<rect x="${cx-cw/2}" y="${cy-ch/2}" width="${cw}" height="${ch}" fill="${c}"/>`;continue}h+=`<rect x="${x-w/2}" y="${y-t/2}" width="${w}" height="${t}" rx="2" fill="${k==='cu'?'#c3c9c6':col(i)}" stroke="#8d9a94"/>`;if(k==='cu')for(const[dx,dy,cw,ch,c]of cuInside(st[i],st))h+=`<rect x="${x+dx-cw/2}" y="${y+dy-ch/2}" width="${cw}" height="${ch}" rx="1" fill="${c}" stroke="#7b8581" stroke-width=".3"/>`}
     if(l.rod){const[rx,ry]=[l.rod[0]*A,l.rod[1]];h+=`<rect x="${rx-9}" y="${ry+9}" width="18" height="${97-ry-9}" fill="#8a6a48"/><rect x="${rx-1.4}" y="${ry}" width="2.8" height="${95-ry}" fill="#c87533"/>`}
     h+='<!--sheath-->';
-    wires.forEach(([a,b],n)=>{const p=at(a),q=at(b);if(internal(a,b))return h+=`<path d="M${inside(p,q,a,b).map(v=>v.join(' ')).join('L')}" fill="none" stroke="${isJumper(a,b)?'#c87533':wireColor(a,s,b)}" stroke-width="${isJumper(a,b)?1.8:1}"/>`;
+    wires.forEach(([a,b],n)=>{const p=at(a),q=at(b);if(internal(a,b))return h+=`<path d="M${inside(p,q,a,b,n).map(v=>v.join(' ')).join('L')}" fill="none" stroke="${isJumper(a,b)?'#c87533':wireColor(a,s,b)}" stroke-width="${isJumper(a,b)?1.8:1}"/>`;
       if(surface(l)){if(twin(a,b)){const t=twinRun(a,b),c=wireColor(a,s,b);h=h.replace('<!--sheath-->','<!--sheath-->'+runSvg(t.center,c,true));return h+=`<path d="M${t.core.map(v=>v.join(' ')).join('L')}" fill="none" stroke="${c}" stroke-width=".8"/>`}return h+=runSvg(route(p,q,n),wireColor(a,s,b))}h+=`<path d="M${p.x} ${p.y}Q${(p.x+q.x)/2} ${(p.y+q.y)/2+8} ${q.x} ${q.y}" fill="none" stroke="${wireColor(a,s)}" stroke-width="1.2"/>`});
     stage.innerHTML=`<svg viewBox="0 0 ${100*A} 100">${h}</svg>`;
   }
   const dark=l.p.some(p=>p[0]==='photo')?(1-lux()/100)*.6:0;
   if(dark){const n=el('div','night','',0,0);n.style.opacity=dark}
-  for(const[k,i,name,x,y]of parts){const v=power&&!s.short&&(k==='lamp'||k==='vlamp'||k==='ledtube')?' '+Math.round(s.volts[i])+' V':'';el('span','name',name+v,...(k==='vlamp'?pos(x+14,y,3):pos(x,y-size(k)[1]/2-2.5,3)))}
+  for(const[k,i,name,x,y]of parts){const v=power&&!s.short&&(k==='lamp'||k==='vlamp'||k==='ledtube')?' '+Math.round(s.volts[i])+' V':'';el('span','name',name+v+(power&&!s.short&&s.dyn&&s.dyn[i]?' ● ทำงาน':''),...(k==='vlamp'?pos(x+14,y,3):pos(x,y-size(k)[1]/2-2.5,3)))}
   for(const[k,,,x,y]of l.p)if(k==='ledtube'){el('span','name','L ← หัว',...pos(x*A-18,y+1,6));el('span','name','ท้าย → N',...pos(x*A+18,y+1,6))}
   if(power&&!s.short&&correct(l,wires))for(const[k,i,,x,y]of l.p)if(lit[i]){const[w,h]=SIZE[k==='vlamp'?'lamp':k],e=el('div','halo','',...pos(x*A,y,5));e.style.width=w*1.7/A+'%';e.style.height=h*2.4+'%';if(dark>.3)e.style.mixBlendMode='screen'}
-  stage.classList.toggle('dense',!!l.rod);
+  stage.classList.toggle('dense',!!(l.rod||l.dense));
   if(l.rod){const[,,,cx,cy]=l.p.find(p=>p[0]==='cu'),X=cx*A;for(const[t,dx,dy]of[['เมน',-22.5,4],['บาร์กราวด์',10,-8.5],['ลูกย่อย 4 ช่อง',10,3],['บาร์นิวตรอน',21,19]])el('span','name',t,...pos(X+dx,cy+dy,4));
     el('span','name','แท่งทองแดงลงดิน',...pos(Math.max(14,l.rod[0]*A),98,4))}
   // once powered, switches and breakers are operated on the device itself
   if(power){
     const hit=(label,key,x,y,w,h)=>{const b=el('button','hit','',...pos(x,y,3));b.style.width=w/A+'%';b.style.height=h+'%';b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',!!st[key]);b.onclick=()=>{st[key]=!st[key];controls();result()}};
     for(const[k,i,name,x,y,ox=0]of l.p){
-      if(k==='sw'||k==='two')hit(name,i,x*A+ox,y,...SIZE[k]);
+      if(k==='sw'||k==='two'||k==='cb2')hit(name,i,x*A+ox,y,...SIZE[k]);
       if(k==='cu'){hit('เมนเบรกเกอร์',i,x*A-22.5,y-1,17,18);for(let n=1;n<=4;n++)hit('เบรกเกอร์ลูกย่อย '+n,'q'+n,x*A-15+n*10,y+3,8.6,17)}
     }
   }
@@ -356,7 +379,7 @@ function result(fx){
   reading();draw();
   if(power&&fx&&!correct(l,wires))shock('ต่อผิด!');
 }
-function load(n){probes=[];cur=n;wires=[];sel=null;power=false;st={};$('text').textContent=LS[n].t;say('');controls();draw()}
+function load(n){probes=[];cur=n;wires=[];sel=null;power=false;st={...LS[n].on};$('text').textContent=LS[n].t;say('');controls();draw()}
 LS.forEach((l,i)=>$('pick').add(new Option(l.n,i)));
 $('pick').onchange=e=>load(+e.target.value);
 load(0);
