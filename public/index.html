@@ -275,8 +275,39 @@ function twinRun(a,b){
 const poleParts=()=>{const px=5*A,low=A>1?46:22,end=28*A+4;
   return[[px,(5+low)/2,2.8,low-5,'#a9a8a0'],[(px+end)/2,9,end-px+2,1.2,'#5d646a'],[(px+end)/2,16.5,end-px+2,1.2,'#5d646a'],
     ...[12*A,28*A].flatMap(x=>[[x,12.7,2.4,7,'#e8e4da'],[x,11,4,1,'#8a5a3c'],[x,14.5,4,1,'#8a5a3c']])]};
+// device bodies: colour per kind, plus 3D and SVG details so each part reads as the real thing
+const BODY={lamp:'#ecead9',sock:'#f1f0ea',cb2:'#e6e8e3',mc:'#3a424a',ol:'#d4d8da',relay:'#2c3238',xf:'#2f3a44',pmot:'#3b6ea5',pump:'#3b6ea5',ballast:'#59626a',starter:'#9aa4ab'};
+function deco3d(k,x,y,add){
+  const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d),C=(r,h,ax)=>{const g=new THREE.CylinderGeometry(r,r,h,20);if(ax==='z')g.rotateX(Math.PI/2);if(ax==='x')g.rotateZ(Math.PI/2);return g};
+  if(k==='sw'||k==='two')add(B(8,10,1),'#d9dcd7',x,y,2.3);
+  if(k==='lamp'){add(C(2.8,4,'y'),'#b9bdc1',x,y+3,2.5);add(C(2.8,1,'y'),'#8c9296',x,y+5.5,2.5)}
+  if(k==='sock'){add(C(9,.6,'z'),'#e3e1da',x,y,2.2);add(B(1,3,.8),'#2c3531',x-3,y-2,2.5);add(B(1,3,.8),'#2c3531',x+3,y-2,2.5);add(C(1,.8,'z'),'#2c3531',x,y+3,2.5)}
+  if(k==='cb2')add(B(16,12,1),'#cfd3ce',x,y,2.3);
+  if(k==='mc'){add(B(16,4,.8),'#d8b43a',x,y-5.5,2.3);add(C(1.6,1,'z'),'#c0392b',x+9,y+5,2.5)}
+  if(k==='ol'){add(C(3.2,1.4,'z'),'#e8742a',x,y,2.6);add(B(18,2,.6),'#8d9a94',x,y+6,2.3)}
+  if(k==='relay'){add(B(8,8,3),'#b5651d',x,y,2.2);add(B(22,17,5),'#a9d0ea',x,y,2.8,{transparent:true,opacity:.35,depthWrite:false})}
+  if(k==='xf'){add(B(12,14,3),'#9aa3a8',x,y,2.5);add(C(4,5,'z'),'#b5651d',x-5,y,3);add(C(4,5,'z'),'#b5651d',x+5,y,3)}
+  if(k==='pmot'||k==='pump'){const dy=k==='pump'?2:0;
+    for(let n=0;n<6;n++)add(B(.8,14,13),'#2b5a8c',x-11+n*4.4,y+dy,5);
+    add(C(3.5,2,'x'),'#222a30',x+16,y+dy,5);add(new THREE.SphereGeometry(6.5,20,12),'#4a8bc9',x-19,y+dy,5);add(B(26,2,6),'#2b5a8c',x,y+dy+6,3)}
+}
+function svgDeco(k,i,x,y,lit){
+  const R=(a,b,w,h,f,rx=.6,o='')=>`<rect x="${x+a}" y="${y+b}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${o}/>`,Ci=(a,b,r,f,o='')=>`<circle cx="${x+a}" cy="${y+b}" r="${r}" fill="${f}" ${o}/>`,st1='stroke="#8d9a94" stroke-width=".3"';
+  if(k==='sw'||k==='two')return R(-3.5,-4.5,7,9,'#d9dcd7',1,st1)+R(-2,st[i]?-4:-.5,4,4.5,st[i]?'#d63b2f':'#2c3531',.8);
+  if(k==='lamp')return R(-2.6,2.6,5.2,3,'#b9bdc1')+Ci(0,-1.5,4.5,lit[i]>0?'#fff3a0':'#fffdf0','stroke="#b9b6a6" stroke-width=".4"');
+  if(k==='vlamp')return Ci(0,0,5,lit[i]>0?'#fff3a0':'#fffdf0','stroke="#b9b6a6" stroke-width=".4"')+R(-2.6,7.5,5.2,3,'#b9bdc1');
+  if(k==='sock')return Ci(0,0,9,'#e3e1da',st1)+R(-3.5,-3.5,1,3,'#2c3531',.3)+R(2.5,-3.5,1,3,'#2c3531',.3)+Ci(0,3,1,'#2c3531');
+  if(k==='cb2')return R(-8,-6,16,12,'#cfd3ce',1,st1)+R(-2.5,st[i]?-5:-1,5,6,st[i]?'#d63b2f':'#2c3531',.8);
+  if(k==='mc')return R(-8,-7.5,16,4,'#d8b43a')+R(-6,-1.5,12,6,s2(i)?'#2f9e44':'#6e7880',.8)+Ci(9,5,1.6,'#c0392b');
+  if(k==='ol')return Ci(0,0,3.4,'#e8742a','stroke="#a4491a" stroke-width=".4"')+R(-9,5,18,2,'#8d9a94',.3);
+  if(k==='relay')return R(-10,-8,20,16,'#a9d0ea',1.2,'fill-opacity=".45" '+st1)+R(-4,-4,8,8,s2(i)?'#2f9e44':'#b5651d',1);
+  if(k==='xf')return R(-6,-7,12,14,'#9aa3a8',.5)+R(-9.5,-5,5,10,'#b5651d',1)+R(4.5,-5,5,10,'#b5651d',1);
+  if(k==='pmot'||k==='pump'){let h=R(-13,-6,26,12,lit[i]>0?'#5aa9e6':'#7f9aa8',1.5,st1);for(let n=0;n<6;n++)h+=R(-11+n*4.4,-7,.8,14,'#2b5a8c',.2);return h+Ci(-17,0,6,'#4a8bc9','stroke="#2b5a8c" stroke-width=".5"')+R(14,-3.5,3,7,'#222a30',.8)}
+  return '';
+}
+let dynNow={};const s2=i=>!!dynNow[i];
 function draw(){
-  const l=LS[cur],s=solve(l,wires,st),lit=glow(l,s),T=terms(l),at=id=>T.find(t=>t.id===id);
+  const l=LS[cur],s=solve(l,wires,st),lit=glow(l,s),T=terms(l),at=id=>T.find(t=>t.id===id);dynNow=power&&s.dyn||{};
   const col=(i)=>{const b=lit[i]||0;return b>0?`rgb(255,${Math.round(190+50*b)},${Math.round(200-190*b)})`:'#f8f8f3'};
   stage.textContent='';
   const parts=[['src','',surface(l)?'เสาไฟฟ้า (สายเมน)':l.sch?'230 V':'แหล่งจ่ายไฟ 230 V',surface(l)?20:l.sch?10:28,l.sch?55:13],...l.p].map(([k,i,n,x,y,ox=0])=>[k,i,n,x*A+ox,y]),size=k=>k==='src'?l.sch?[13,74]:[l.rod?30*A:46*A,12]:SIZE[k];
@@ -285,11 +316,12 @@ function draw(){
   if(shared)boxes.push(shared);
   if(R){
     if(group){group.traverse(o=>{if(o.geometry){o.geometry.dispose();if(o.material.map)o.material.map.dispose();o.material.dispose()}});scene.remove(group)}group=new THREE.Group();scene.add(group);
+    const add=(g,c,px,py,pz,o)=>{const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial(Object.assign({color:c},o||{})));m.position.copy(W3(px,py,pz));group.add(m);return m};
     const mesh=(g,c,x,y,z,glowing)=>{const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:c}));if(glowing){m.material.emissive.set(c);m.material.emissive.multiplyScalar(.45)}m.position.copy(W3(x,y,z));group.add(m)};
     mesh(new THREE.BoxGeometry(100*A-2,98,2),'#c9d2cb',50*A,50,-3);
     if(shared)mesh(new THREE.BoxGeometry(46,25,2),'#aeb7b2',32*A+10,85,-1.2);
     for(const[k,i,,x,y]of parts){const[w,h]=size(k);if(k==='src'&&l.rod){poleParts().forEach(([cx,cy,cw,ch,c],n)=>n?mesh(new THREE.BoxGeometry(cw,ch,1.4),c,cx,cy,n<3?-.5:.5):mesh(new THREE.CylinderGeometry(1.1,1.7,ch,16),c,cx,cy,-.5));continue}
-      mesh(new THREE.BoxGeometry(w,h,4),k==='src'?'#8d9a94':'#f8f8f3',x,y,0);
+      mesh(new THREE.BoxGeometry(w,h,4),k==='src'?'#8d9a94':BODY[k]||'#f8f8f3',x,y,0);deco3d(k,x,y,add);
       if(k==='lamp'||k==='vlamp')mesh(new THREE.SphereGeometry(4,24,16),col(i),x,k==='vlamp'?y:y-3,5,lit[i]>0);
       if(k==='tube'||k==='ledtube'){const g=new THREE.CylinderGeometry(3.5,3.5,60,24);g.rotateZ(Math.PI/2);mesh(g,col(i),x,y,5,lit[i]>0)}
       if(k==='pump'){const g=new THREE.CylinderGeometry(6,6,30,24);g.rotateZ(Math.PI/2);mesh(g,lit[i]?'#5aa9e6':'#7f9aa8',x,y+2,5,lit[i]>0)}
@@ -308,7 +340,7 @@ function draw(){
     if(l.rod){const[rx,ry]=[l.rod[0]*A,l.rod[1]];mesh(new THREE.BoxGeometry(18,97-ry-9,3),'#8a6a48',rx,(ry+9+97)/2,-.5);mesh(new THREE.CylinderGeometry(1.4,1.4,95-ry,16),'#c87533',rx,(ry+95)/2,2)}
     const w=stage.clientWidth||360;R.setSize(w,w/A,false);stage.append(R.domElement);R.render(scene,cam);
   }else{
-    let h=shared?`<rect x="${32*A-13}" y="72.5" width="46" height="25" rx="3" fill="#c3cbc6" stroke="#6f7a75" stroke-width=".6"/>`:'';for(const[k,i,,x,y]of parts){const[w,t]=size(k);if(k==='src'&&l.rod){for(const[cx,cy,cw,ch,c]of poleParts())h+=`<rect x="${cx-cw/2}" y="${cy-ch/2}" width="${cw}" height="${ch}" fill="${c}"/>`;continue}h+=`<rect x="${x-w/2}" y="${y-t/2}" width="${w}" height="${t}" rx="2" fill="${k==='cu'?'#c3c9c6':col(i)}" stroke="#8d9a94"/>`;if(k==='cu')for(const[dx,dy,cw,ch,c]of cuInside(st[i],st))h+=`<rect x="${x+dx-cw/2}" y="${y+dy-ch/2}" width="${cw}" height="${ch}" rx="1" fill="${c}" stroke="#7b8581" stroke-width=".3"/>`}
+    let h=shared?`<rect x="${32*A-13}" y="72.5" width="46" height="25" rx="3" fill="#c3cbc6" stroke="#6f7a75" stroke-width=".6"/>`:'';for(const[k,i,,x,y]of parts){const[w,t]=size(k);if(k==='src'&&l.rod){for(const[cx,cy,cw,ch,c]of poleParts())h+=`<rect x="${cx-cw/2}" y="${cy-ch/2}" width="${cw}" height="${ch}" fill="${c}"/>`;continue}h+=`<rect x="${x-w/2}" y="${y-t/2}" width="${w}" height="${t}" rx="2" fill="${k==='cu'?'#c3c9c6':lit[i]>0?col(i):BODY[k]||col(i)}" stroke="#8d9a94"/>`+svgDeco(k,i,x,y,lit);if(k==='cu')for(const[dx,dy,cw,ch,c]of cuInside(st[i],st))h+=`<rect x="${x+dx-cw/2}" y="${y+dy-ch/2}" width="${cw}" height="${ch}" rx="1" fill="${c}" stroke="#7b8581" stroke-width=".3"/>`}
     if(l.rod){const[rx,ry]=[l.rod[0]*A,l.rod[1]];h+=`<rect x="${rx-9}" y="${ry+9}" width="18" height="${97-ry-9}" fill="#8a6a48"/><rect x="${rx-1.4}" y="${ry}" width="2.8" height="${95-ry}" fill="#c87533"/>`}
     h+='<!--sheath-->';
     wires.forEach(([a,b],n)=>{const p=at(a),q=at(b);if(internal(a,b))return h+=`<path d="M${inside(p,q,a,b,n).map(v=>v.join(' ')).join('L')}" fill="none" stroke="${isJumper(a,b)?'#c87533':wireColor(a,s,b)}" stroke-width="${isJumper(a,b)?1.8:1}"/>`;
